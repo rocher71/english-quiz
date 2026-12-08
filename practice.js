@@ -16,7 +16,11 @@ function wbX(it) {
   if (it.t === "blank") return { p: esc(it.q).replace("___", "⟦0⟧") + '<div class="sub">' + esc(it.ko) + "</div>", f: [{ t: "en", a: it.a }] };
   return { p: it.q + '<div class="given">' + it.given + "</div>", f: [{ t: "en", a: it.a, wide: 1, ph: "Write the full sentence..." }] };
 }
-if (WB.REVIEW) document.title = "오답 다시 풀기 · " + document.title;
+if (WB.REVIEW) {
+  document.title = "오답 다시 풀기 · " + document.title;
+  document.querySelector("header .eyebrow").innerHTML = '❗ 오답 다시 풀기 · ' + ITEMS.length + '문항 · <a href="wrong.html">오답 노트로</a>';
+}
+window.dirty = () => !graded && Object.values(ans).some(a => typeof a === "number" || (a && a.trim()));
 function shuffle() {
   for (let i = ITEMS.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [ITEMS[i], ITEMS[j]] = [ITEMS[j], ITEMS[i]]; }
 }
@@ -37,13 +41,13 @@ function renderItem(it, n) {
       (it.en ? '<div class="given">' + esc(it.en) + "</div>" : "") +
       '<div class="opts">' + it.o.map((o, i) => '<button class="opt' + (a === i ? " sel" : "") + '" onclick="choose(' + n + "," + i + ')">' + NUMS[i] + " " + o + "</button>").join("") + "</div>";
   } else if (it.t === "blank") {
-    const inp = '<input class="blank" data-n="' + n + '" size="8" value="' + esc(a || "") + '" autocomplete="off" spellcheck="false">';
+    const inp = '<input class="blank" aria-label="빈칸" data-n="' + n + '" size="10" value="' + esc(a || "") + '" autocomplete="off" spellcheck="false">';
     body = '<div class="top">' + no(n) + '<span class="q-en">' + esc(it.q).replace("___", inp) + "</span></div>" +
       '<div class="exp" style="margin-top:4px">' + esc(it.ko) + "</div>";
   } else {
     body = '<div class="top">' + no(n) + '<span class="q-text">' + it.q + "</span></div>" +
       '<div class="given">' + it.given + "</div>" +
-      '<input class="writein" data-n="' + n + '" value="' + esc(a || "") + '" placeholder="Write the full sentence..." autocomplete="off" spellcheck="false">';
+      '<textarea class="writein" rows="2" aria-label="영어 문장" data-n="' + n + '" placeholder="Write the full sentence..." autocomplete="off" autocapitalize="off" spellcheck="false">' + esc(a || "") + "</textarea>";
   }
   return '<div class="item" data-n="' + n + '"><span class="verdict"></span>' + body + '<div class="answer"></div></div>';
 }
@@ -56,25 +60,26 @@ function render() {
   else { document.getElementById("statusMsg").textContent = "아직 채점 전"; setGB("채점하기"); }
 }
 
-function choose(n, i) { ans[n] = i; render(); }
+function choose(n, i) {
+  ans[n] = i;
+  if (graded) return render();
+  // 채점 전에는 고른 표시만 바꿈 (전체를 다시 그리면 키보드 초점이 사라짐)
+  document.querySelectorAll('.item[data-n="' + n + '"] .opt, .item[data-n="' + n + '"] .pk').forEach((b, k) => b.classList.toggle("sel", k === i));
+  updateFill();
+}
 document.addEventListener("input", e => {
   if (!e.target.dataset.n) return;
   ans[e.target.dataset.n] = e.target.value;
   updateFill();
 });
-document.addEventListener("keydown", e => {
-  if (e.key !== "Enter" || !e.target.dataset.n) return;
-  const all = [...document.querySelectorAll(".writein, .blank")];
-  const next = all[all.indexOf(e.target) + 1];
-  if (next) { next.focus(); next.scrollIntoView({ block: "center" }); }
-});
+document.addEventListener("keydown", e => nextField(e, ".writein, .blank"));
 
 function updateFill() {
   const done = ITEMS.filter((it, i) => { const a = ans[i + 1]; return typeof a === "number" || (a && a.trim()); }).length;
   document.getElementById("fillCount").textContent = "작성 " + done + " / " + ITEMS.length;
 }
 
-function resetAll() { ans = {}; graded = null; first = null; rounds = 0; over = {}; open = {}; wb = new Map(); shuffle(); render(); }
+function resetAll() { if (!okLose(window.dirty())) return; ans = {}; graded = null; first = null; rounds = 0; over = {}; open = {}; wb = new Map(); shuffle(); render(); }
 
 // 1차 채점 결과는 first에 고정, 이후 채점은 "틀린 것 고친 뒤" 결과로 graded만 갱신
 function gradeAll() {
@@ -129,7 +134,7 @@ function applyGrades() {
   document.getElementById("statusMsg").innerHTML =
     "처음 채점: 정답 <b class='g'>" + f + "</b> · 오답 <b class='b'>" + (T - f) + "</b>" + (rounds < 2 && !ov ? "" :
     "　→　고친 후: 정답 <b class='g'>" + c + "</b>" + (ov ? " (인정 <b class='o'>" + ov + "</b>)" : "") + " · 오답 <b class='b'>" + (T - c) + "</b>");
-  setGB("고친 후 다시 채점");
+  setGB("다시 채점");
 }
 shuffle();
 render();

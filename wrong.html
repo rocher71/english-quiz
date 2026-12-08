@@ -9,7 +9,7 @@
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; }
   :root {
-    --bg: #f2ede3; --card: #fbf8f1; --ink: #35322c; --muted: #8a8272;
+    --bg: #f2ede3; --card: #fbf8f1; --ink: #35322c; --muted: #6f685a;
     --line: #ddd5c4; --accent: #a8402f; --good: #4f7a4a; --bad: #a8402f; --bad-soft: #f6e5e1; --over: #b07a1f;
   }
   body { background: var(--bg); color: var(--ink); font-family: "Noto Sans KR", "Apple SD Gothic Neo", sans-serif; font-size: 15px; line-height: 1.55; }
@@ -43,7 +43,7 @@
   .meta { font-size: 12px; color: var(--muted); }
   details { margin-top: 4px; font-size: 13.5px; }
   summary { cursor: pointer; color: var(--muted); font-size: 12.5px; width: fit-content; }
-  details .a { font-family: "Lora", Georgia, serif; margin-top: 2px; }
+  details .a { font-family: "Lora", "Noto Sans KR", Georgia, serif; margin-top: 2px; }
   .del { border: none; background: none; color: var(--muted); font-size: 16px; padding: 0 4px; border-radius: 4px; }
   .del:hover { color: var(--bad); }
   .empty { text-align: center; color: var(--muted); padding: 40px 16px; background: var(--card); border: 1px solid var(--line); border-radius: 10px; }
@@ -65,11 +65,11 @@
   .item .top .cnt { color: var(--bad); font-weight: 700; }
   .item .verdict { margin-left: auto; font-weight: 700; }
   .verdict.g { color: var(--good); } .verdict.b { color: var(--bad); } .verdict.o { color: var(--over); }
-  .item .p { font-family: "Lora", Georgia, serif; font-size: 16px; line-height: 2; overflow-wrap: anywhere; }
+  .item .p { font-family: "Lora", "Noto Sans KR", Georgia, serif; font-size: 16px; line-height: 2; overflow-wrap: anywhere; }
   .item .p .word { font-size: 21px; font-weight: 600; }
   .item .p .sub { font-family: "Noto Sans KR", sans-serif; font-size: 13.5px; color: var(--muted); line-height: 1.5; }
   .item .p .given { font-size: 15px; background: #fff; border: 1px solid var(--line); border-radius: 6px; padding: 6px 10px; margin-top: 6px; line-height: 1.6; }
-  .fin { font-family: "Lora", Georgia, serif; font-size: 15px; color: var(--ink); background: #fff; border: none; border-bottom: 2px solid var(--accent); padding: 1px 4px; text-align: center; }
+  .fin { font-family: "Lora", "Noto Sans KR", Georgia, serif; font-size: 15px; color: var(--ink); background: #fff; border: none; border-bottom: 2px solid var(--accent); padding: 1px 4px; text-align: center; }
   .frow { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 8px; align-items: center; }
   .frow .fin { border: 1px solid var(--line); border-radius: 4px; padding: 7px 10px; text-align: left; flex: 1; min-width: 140px; }
   .frow .fin.wide { flex-basis: 100%; }
@@ -79,14 +79,25 @@
   .chips input { position: absolute; opacity: 0; pointer-events: none; }
   .opts { display: flex; flex-direction: column; gap: 6px; margin-top: 8px; }
   .opt { text-align: left; border-radius: 7px; font-size: 14.5px; color: var(--ink); background: #fff; }
-  .pk { border-radius: 4px; padding: 0 8px; font-size: 15px; color: var(--ink); background: #fff; font-family: "Lora", Georgia, serif; }
+  .pk { border-radius: 4px; padding: 0 8px; font-size: 15px; color: var(--ink); background: #fff; font-family: "Lora", "Noto Sans KR", Georgia, serif; }
   .opt.sel, .pk.sel { background: var(--ink); color: #fff; border-color: var(--ink); }
   .fails { color: var(--bad); font-size: 13px; font-weight: 700; margin-top: 8px; }
   .ans { margin-top: 8px; font-size: 13.5px; color: var(--muted); }
-  .ans b { font-family: "Lora", Georgia, serif; color: var(--ink); font-weight: 500; }
+  .ans b { font-family: "Lora", "Noto Sans KR", Georgia, serif; color: var(--ink); font-weight: 500; }
   .btnrow { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 8px; }
   .btnrow button { border-radius: 6px; font-size: 12px; padding: 4px 10px; color: var(--ink); }
   .btnrow button.on { background: var(--over); border-color: var(--over); color: #fff; }
+  [hidden] { display: none !important; }
+  .sitenav a { white-space: nowrap; }
+  .ghead + .row { border-top: none; }
+  .fin { font-size: 16px; } textarea.fin { resize: none; field-sizing: content; line-height: 1.5; }
+  textarea:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .chips label { padding: 6px 13px; } .chips label:has(input:focus-visible) { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .pk { padding: 4px 12px; } .item .p:has(.pk) { line-height: 2.5; }
+  .btnrow button { padding: 7px 12px; font-size: 13px; }
+  .del { padding: 6px 10px; font-size: 18px; }
+  .item.correct .cnt { display: none; }
+  @media (max-width: 480px) { .sitenav { padding: 6px 8px; gap: 2px; } .sitenav a { padding: 4px 9px; font-size: 12.5px; } }
 </style>
 </head>
 <body>
@@ -126,15 +137,15 @@
 <div id="practiceView" hidden>
   <div id="pbar"><div class="wrap">
     <span id="pmsg"></span>
-    <button onclick="startPractice()">🔀 새로 섞기</button>
-    <button onclick="showList()">목록으로</button>
+    <button onclick="if (okLose(dirty())) startPractice()">🔀 새로 섞기</button>
+    <button onclick="if (okLose(dirty())) history.back()">목록으로</button>
     <button class="primary gradebtn" onclick="gradeAll()">채점하기</button>
   </div></div>
   <main id="plist"></main>
   <div class="wrap" style="margin-bottom:40px"><button class="big gradebtn" onclick="gradeAll()">채점하기</button></div>
 </div>
 
-<script src="wrongbook.js"></script>
+<script src="wrongbook.js?v=2"></script>
 <script>
 const view = { all: false, sort: "n" };
 const POS_ALL = ["명", "동", "형", "부"], NUMS = "①②③④⑤";
@@ -150,6 +161,7 @@ function renderList() {
   document.getElementById("summary").innerHTML = all.length
     ? "다시 풀 오답 <b>" + todo.length + "</b>개 · 해결 " + (all.length - todo.length) + "개 · 총 틀린 횟수 " + all.reduce((a, r) => a + r.n, 0) + "회"
     : "";
+  document.getElementById("controls").style.display = all.length ? "" : "none";
   const sb = document.getElementById("startBtn");
   sb.hidden = !todo.length;
   sb.textContent = "❗ 오답 전체 다시 풀기 (" + todo.length + "문항)";
@@ -173,7 +185,7 @@ function renderList() {
 }
 document.addEventListener("click", e => {
   const b = e.target.closest(".del");
-  if (!b) return;
+  if (!b || !confirm("이 오답을 오답 노트에서 지울까요?")) return;
   const d = WB.load(); delete d[b.dataset.id]; WB.save(d); renderList();
 });
 function clearAll() {
@@ -185,6 +197,7 @@ function clearAll() {
 // P.items = 시작할 때 찍어 둔 미해결 오답(풀다가 해결돼도 화면에선 안 사라짐)
 let P = null;
 function startPractice() {
+  if (!P) history.pushState({ practice: 1 }, "");   // 브라우저 뒤로 가기 = 목록으로
   const todo = records().filter(r => !r.ok);
   const items = todo.filter(r => r.x);
   for (let i = items.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [items[i], items[j]] = [items[j], items[i]]; }
@@ -201,6 +214,8 @@ function showList() {
   renderList();
   window.scrollTo({ top: 0 });
 }
+addEventListener("popstate", () => { if (P) showList(); });
+window.dirty = () => !!P && !P.graded && Object.values(P.ans).some(o => Object.values(o).some(v => typeof v === "number" || (v && v.length)));
 const wbs = id => P.wb[id] = P.wb[id] || {};
 const A = id => P.ans[id] = P.ans[id] || {};
 
@@ -210,8 +225,9 @@ function fieldHTML(r, j, inline) {
   if (f.t === "choice") return f.inline
     ? f.o.map((o, i) => '<button class="pk' + (v === i ? " sel" : "") + '"' + k + ' data-i="' + i + '">' + o + "</button>").join(" / ")
     : '<div class="opts">' + f.o.map((o, i) => '<button class="opt' + (v === i ? " sel" : "") + '"' + k + ' data-i="' + i + '">' + o + "</button>").join("") + "</div>";
-  const size = inline ? ' size="' + Math.max(5, (f.a[0] || "").length) + '"' : "";
-  return '<input class="fin' + (f.wide ? " wide" : "") + '"' + k + size + ' value="' + esc(v || "") + '" placeholder="' + esc(f.ph || "") + '" autocomplete="off" spellcheck="false">';
+  const size = inline ? ' size="' + (Math.max(5, (f.a[0] || "").length) + 2) + '"' : "";
+  if (f.wide) return '<textarea class="fin wide" rows="2" aria-label="답"' + k + ' placeholder="' + esc(f.ph || "") + '" autocomplete="off" autocapitalize="off" spellcheck="false">' + esc(v || "") + "</textarea>";
+  return '<input class="fin" aria-label="' + esc(f.l || "답") + '"' + (f.t === "en" ? ' autocapitalize="off"' : "") + k + size + ' value="' + esc(v || "") + '" placeholder="' + esc(f.ph || "") + '" autocomplete="off" spellcheck="false">';
 }
 function renderItem(r, no) {
   const used = new Set();
@@ -257,12 +273,7 @@ document.addEventListener("click", e => {
   b.parentElement.querySelectorAll(".opt, .pk").forEach(x => x.classList.toggle("sel", x === b));
   if (!P.graded) updateMsg();
 });
-document.addEventListener("keydown", e => {
-  if (e.key !== "Enter" || !e.target.classList.contains("fin")) return;
-  const all = [...document.querySelectorAll(".fin")];
-  const next = all[all.indexOf(e.target) + 1];
-  if (next) { next.focus(); next.scrollIntoView({ block: "center" }); }
-});
+document.addEventListener("keydown", e => nextField(e, ".fin"));
 
 // 칸 채점: 시험장 페이지와 같은 규칙
 function checkField(f, v) {
@@ -307,7 +318,8 @@ function applyGrades() {
       (op ? '<button class="' + (od ? "on" : "") + '" onclick="toggleOver(this)">' + (od ? "✓ 선생님 인정됨 (취소)" : "정답 처리") + "</button>" : "") + "</div>";
   });
   const T = P.items.length;
-  document.getElementById("pmsg").innerHTML = "<b class='g'>" + (ok + over) + "</b> / " + T + " 정답　·　자동 <b class='g'>" + ok + "</b> · 인정 <b class='o'>" + over + "</b> · 오답 <b class='b'>" + wrong + "</b>";
+  document.getElementById("pmsg").innerHTML = "<b class='g'>" + (ok + over) + "</b> / " + T + " 정답　·　자동 <b class='g'>" + ok + "</b> · 인정 <b class='o'>" + over + "</b> · 오답 <b class='b'>" + wrong + "</b>" +
+    (T && !wrong ? "　🎉 다 풀었어요 — 목록으로 돌아가세요" : "");
 }
 const rec = btn => P.items.find(r => r.id === btn.closest(".item").dataset.id);
 function toggleOpen(btn) {

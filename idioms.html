@@ -12,7 +12,7 @@
     --bg: #f2ede3;
     --card: #fbf8f1;
     --ink: #35322c;
-    --muted: #8a8272;
+    --muted: #6f685a;
     --line: #ddd5c4;
     --accent: #a8402f;
     --accent-soft: #f4e3df;
@@ -99,20 +99,20 @@
 
   .section { margin-top: 26px; }
   .sechead { display: flex; align-items: baseline; gap: 10px; border-bottom: 2px solid var(--ink); padding-bottom: 6px; }
-  .sechead .range { font-family: "Lora", serif; font-style: italic; color: var(--accent); font-size: 14px; font-weight: 600; }
+  .sechead .range { font-family: "Lora", "Noto Sans KR", serif; font-style: italic; color: var(--accent); font-size: 14px; font-weight: 600; }
   .sechead .st { font-family: "Gowun Batang", serif; font-weight: 700; font-size: 17px; }
   .sechead .ss { font-size: 12px; color: var(--muted); }
 
   .item { padding: 16px 0 14px; border-bottom: 1px dashed var(--line); position: relative; }
   .item .top { display: flex; gap: 10px; align-items: baseline; }
-  .item .no { font-family: "Lora", serif; font-size: 13px; color: var(--muted); min-width: 24px; font-variant-numeric: tabular-nums; }
+  .item .no { font-family: "Lora", "Noto Sans KR", serif; font-size: 13px; color: var(--muted); min-width: 24px; font-variant-numeric: tabular-nums; }
   .sp {
     font-size: 11px; font-weight: 700; color: var(--accent);
     background: var(--accent-soft); border-radius: 4px; padding: 1px 7px;
     align-self: center; white-space: nowrap;
   }
   .ko { font-size: 15px; }
-  .en-line { font-family: "Lora", Georgia, serif; font-size: 16.5px; line-height: 2.1; }
+  .en-line { font-family: "Lora", "Noto Sans KR", Georgia, serif; font-size: 16.5px; line-height: 2.1; }
   .verdict { position: absolute; right: 0; top: 14px; font-size: 12px; font-weight: 700; }
   .verdict.g { color: var(--good); }
   .verdict.b { color: var(--bad); }
@@ -123,18 +123,18 @@
 
   .writein {
     display: block; width: calc(100% - 34px); margin: 10px 0 0 34px;
-    font-family: "Lora", Georgia, serif; font-size: 15.5px; color: var(--ink);
+    font-family: "Lora", "Noto Sans KR", Georgia, serif; font-size: 15.5px; color: var(--ink);
     background: #fff; border: 1px solid var(--line); border-radius: 4px; padding: 9px 12px;
   }
   .writein::placeholder { font-style: italic; color: #b6ad9a; }
   .blank {
-    font-family: "Lora", Georgia, serif; font-size: 15px; color: var(--ink);
+    font-family: "Lora", "Noto Sans KR", Georgia, serif; font-size: 15px; color: var(--ink);
     background: #fff; border: none; border-bottom: 2px solid var(--accent);
     padding: 1px 4px; text-align: center;
   }
   .blank.hint::placeholder { color: var(--over); font-weight: 600; }
   .item .answer { margin: 8px 0 0 34px; font-size: 13.5px; color: var(--muted); }
-  .item .answer b { font-family: "Lora", serif; color: var(--ink); font-weight: 500; }
+  .item .answer b { font-family: "Lora", "Noto Sans KR", serif; color: var(--ink); font-weight: 500; }
   .overbtn {
     margin: 8px 0 0 34px; font-family: inherit; font-size: 12px; padding: 4px 10px;
     border: 1px solid var(--line); border-radius: 6px; background: var(--card); cursor: pointer; color: var(--ink);
@@ -144,16 +144,28 @@
   #bottomgrade .btn { width: 100%; padding: 12px; font-size: 15px; }
   footer { text-align: center; color: var(--muted); font-size: 12px; margin-top: 30px; }
   .q-text { font-size: 15px; }
-  .q-en { font-family: "Lora", Georgia, serif; font-size: 16px; line-height: 1.9; }
-  .given { margin: 6px 0 0 34px; font-family: "Lora", Georgia, serif; font-size: 15px; color: var(--ink); background: #f5f0e5; border-radius: 4px; padding: 6px 12px; }
+  .q-en { font-family: "Lora", "Noto Sans KR", Georgia, serif; font-size: 16px; line-height: 1.9; }
+  .given { margin: 6px 0 0 34px; font-family: "Lora", "Noto Sans KR", Georgia, serif; font-size: 15px; color: var(--ink); background: #f5f0e5; border-radius: 4px; padding: 6px 12px; }
   .opts { display: flex; flex-direction: column; gap: 6px; margin: 10px 0 0 34px; }
   .opt, .pk {
-    font-family: "Lora", Georgia, serif; font-size: 15px; text-align: left; cursor: pointer;
+    font-family: "Lora", "Noto Sans KR", Georgia, serif; font-size: 15px; text-align: left; cursor: pointer;
     background: #fff; border: 1px solid var(--line); border-radius: 6px; padding: 7px 12px; color: var(--ink);
   }
   .pk { display: inline-block; padding: 1px 10px; margin: 0 2px; border-radius: 999px; }
   .opt.sel, .pk.sel { border-color: var(--accent); background: var(--accent-soft); font-weight: 600; }
   .exp { margin: 6px 0 0 34px; font-size: 13px; color: var(--muted); }
+  /* QA: 좁은 화면에서 내비가 한 글자씩 쪼개지지 않게 */
+  .sitenav { flex-wrap: wrap; } .sitenav a { white-space: nowrap; }
+  /* QA: 판정 라벨이 문제 글자를 덮지 않게 */
+  .item.correct .top, .item.wrong .top { padding-right: 34px; } .item.override .top { padding-right: 72px; }
+  /* QA: iOS 확대 방지(16px) · 긴 문장은 줄바꿈되는 칸 · 누르기 쉬운 크기 */
+  .writein, .blank { font-size: 16px; }
+  textarea.writein { resize: none; field-sizing: content; line-height: 1.5; }
+  textarea:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+  .pk { padding: 4px 12px; } .q-en:has(.pk) { line-height: 2.5; }
+  .overbtn { padding: 7px 12px; font-size: 13px; }
+  .eyebrow a { color: inherit; }
+  @media (max-width: 480px) { .sitenav { padding: 6px 8px; gap: 2px; } .sitenav a { padding: 4px 9px; font-size: 12.5px; } }
 </style>
 </head>
 <body>
@@ -207,7 +219,7 @@ const SECTIONS = [
   ]}
 ];
 </script>
-<script src="wrongbook.js"></script>
-<script src="practice.js"></script>
+<script src="wrongbook.js?v=2"></script>
+<script src="practice.js?v=2"></script>
 </body>
 </html>

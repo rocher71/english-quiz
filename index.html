@@ -9,7 +9,7 @@
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; }
   :root {
-    --bg: #f2ede3; --card: #fbf8f1; --ink: #35322c; --muted: #8a8272;
+    --bg: #f2ede3; --card: #fbf8f1; --ink: #35322c; --muted: #6f685a;
     --line: #ddd5c4; --accent: #a8402f;
   }
   body {
@@ -95,10 +95,12 @@
       </a>
     </nav>
   </section>
-<script src="wrongbook.js"></script>
+<script src="wrongbook.js?v=2"></script>
 <script>
-  const d = WB.load(), n = Object.values(d).filter(r => !r.ok).length;
-  if (n) document.getElementById("wn").textContent = "다시 풀 문제 " + n + "개";
+  addEventListener("pageshow", () => {
+    const n = Object.values(WB.load()).filter(r => !r.ok).length;
+    document.getElementById("wn").textContent = n ? "다시 풀 문제 " + n + "개" : "";
+  });
 </script>
 </body>
 </html>

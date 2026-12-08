@@ -4,6 +4,23 @@
 // 공용: 위·아래 채점 버튼 글자 맞추기
 function setGB(t) { document.querySelectorAll(".gradebtn").forEach(b => b.textContent = t); }
 
+// 공용: 쓴 답이 지워지는 동작 전에 확인
+function okLose(has) { return !has || confirm("쓴 답이 지워져요. 계속할까요?"); }
+// 공용: 고른 탭을 주소에 남김 → 새로고침해도 같은 탭
+function setQ(o) { const u = new URL(location.href); Object.entries(o).forEach(([k, v]) => u.searchParams.set(k, v)); history.replaceState(history.state, "", u); }
+// 공용: Enter → 다음 칸 (한글 조합 중 Enter는 무시, 문장 칸에 줄바꿈 안 들어가게)
+function nextField(e, sel) {
+  if (e.key !== "Enter" || e.isComposing || !e.target.matches(sel)) return;
+  e.preventDefault();
+  const all = [...document.querySelectorAll(sel)], next = all[all.indexOf(e.target) + 1];
+  if (next) { next.focus(); next.scrollIntoView({ block: "center" }); }
+}
+// 채점 안 한 답이 있으면 떠나기 전에 브라우저가 한 번 물어봄 (페이지가 window.dirty 를 정의)
+addEventListener("beforeunload", e => { if (window.dirty && window.dirty()) { e.preventDefault(); e.returnValue = ""; } });
+// 내비: 중간고사(5·6과) 시험장에 있을 때만 중간으로, 그 밖에는 지금 시험(기말)으로
+if (/exam=final/.test(location.search) || !/(words|passages)\.html$/.test(location.pathname))
+  document.querySelectorAll('.sitenav a[href="words.html"], .sitenav a[href="passages.html"]').forEach(a => a.href += "?exam=final");
+
 const WB = {
   KEY: "eq_wrong_v1",
   REVIEW: new URLSearchParams(location.search).get("review") === "1",

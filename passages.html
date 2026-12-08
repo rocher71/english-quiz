@@ -12,7 +12,7 @@
     --bg: #f2ede3;
     --card: #fbf8f1;
     --ink: #35322c;
-    --muted: #8a8272;
+    --muted: #6f685a;
     --line: #ddd5c4;
     --accent: #a8402f;
     --accent-soft: #f4e3df;
@@ -99,20 +99,20 @@
 
   .section { margin-top: 26px; }
   .sechead { display: flex; align-items: baseline; gap: 10px; border-bottom: 2px solid var(--ink); padding-bottom: 6px; }
-  .sechead .range { font-family: "Lora", serif; font-style: italic; color: var(--accent); font-size: 14px; font-weight: 600; }
+  .sechead .range { font-family: "Lora", "Noto Sans KR", serif; font-style: italic; color: var(--accent); font-size: 14px; font-weight: 600; }
   .sechead .st { font-family: "Gowun Batang", serif; font-weight: 700; font-size: 17px; }
   .sechead .ss { font-size: 12px; color: var(--muted); }
 
   .item { padding: 16px 0 14px; border-bottom: 1px dashed var(--line); position: relative; }
   .item .top { display: flex; gap: 10px; align-items: baseline; }
-  .item .no { font-family: "Lora", serif; font-size: 13px; color: var(--muted); min-width: 24px; font-variant-numeric: tabular-nums; }
+  .item .no { font-family: "Lora", "Noto Sans KR", serif; font-size: 13px; color: var(--muted); min-width: 24px; font-variant-numeric: tabular-nums; }
   .sp {
     font-size: 11px; font-weight: 700; color: var(--accent);
     background: var(--accent-soft); border-radius: 4px; padding: 1px 7px;
     align-self: center; white-space: nowrap;
   }
   .ko { font-size: 15px; }
-  .en-line { font-family: "Lora", Georgia, serif; font-size: 16.5px; line-height: 2.1; }
+  .en-line { font-family: "Lora", "Noto Sans KR", Georgia, serif; font-size: 16.5px; line-height: 2.1; }
   .verdict { position: absolute; right: 0; top: 14px; font-size: 12px; font-weight: 700; }
   .verdict.g { color: var(--good); }
   .verdict.b { color: var(--bad); }
@@ -123,18 +123,18 @@
 
   .writein {
     display: block; width: calc(100% - 34px); margin: 10px 0 0 34px;
-    font-family: "Lora", Georgia, serif; font-size: 15.5px; color: var(--ink);
+    font-family: "Lora", "Noto Sans KR", Georgia, serif; font-size: 15.5px; color: var(--ink);
     background: #fff; border: 1px solid var(--line); border-radius: 4px; padding: 9px 12px;
   }
   .writein::placeholder { font-style: italic; color: #b6ad9a; }
   .blank {
-    font-family: "Lora", Georgia, serif; font-size: 15px; color: var(--ink);
+    font-family: "Lora", "Noto Sans KR", Georgia, serif; font-size: 15px; color: var(--ink);
     background: #fff; border: none; border-bottom: 2px solid var(--accent);
     padding: 1px 4px; text-align: center;
   }
   .blank.hint::placeholder { color: var(--over); font-weight: 600; }
   .item .answer { margin: 8px 0 0 34px; font-size: 13.5px; color: var(--muted); }
-  .item .answer b { font-family: "Lora", serif; color: var(--ink); font-weight: 500; }
+  .item .answer b { font-family: "Lora", "Noto Sans KR", serif; color: var(--ink); font-weight: 500; }
   .overbtn {
     margin: 8px 0 0 34px; font-family: inherit; font-size: 12px; padding: 4px 10px;
     border: 1px solid var(--line); border-radius: 6px; background: var(--card); cursor: pointer; color: var(--ink);
@@ -146,6 +146,18 @@
   #bottomgrade { margin-top: 20px; }
   #bottomgrade .btn { width: 100%; padding: 12px; font-size: 15px; }
   footer { text-align: center; color: var(--muted); font-size: 12px; margin-top: 30px; }
+  /* QA: 좁은 화면에서 내비가 한 글자씩 쪼개지지 않게 */
+  .sitenav { flex-wrap: wrap; } .sitenav a { white-space: nowrap; }
+  /* QA: 판정 라벨이 문제 글자를 덮지 않게 */
+  .item.correct .top, .item.wrong .top { padding-right: 34px; } .item.override .top { padding-right: 72px; }
+  /* QA: iOS 확대 방지(16px) · 긴 문장은 줄바꿈되는 칸 · 누르기 쉬운 크기 */
+  .writein, .blank { font-size: 16px; }
+  textarea.writein { resize: none; field-sizing: content; line-height: 1.5; }
+  textarea:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+  .pk { padding: 4px 12px; } .q-en:has(.pk) { line-height: 2.5; }
+  .overbtn { padding: 7px 12px; font-size: 13px; }
+  .eyebrow a { color: inherit; }
+  @media (max-width: 480px) { .sitenav { padding: 6px 8px; gap: 2px; } .sitenav a { padding: 4px 9px; font-size: 12.5px; } }
 </style>
 </head>
 <body>
@@ -185,7 +197,7 @@
   <footer>채점하면 정답/오답만 표시 → 틀린 문제 고쳐서 "다시 채점" → 그래도 모르겠으면 "정답 공개". 애매한 답은 정답 공개 후 "정답 처리"로 선생님이 인정할 수 있어요.<br>틀린 문제는 오답 노트에 자동으로 모여요 (이 기기에만 저장).</footer>
 </div>
 
-<script src="wrongbook.js"></script>
+<script src="wrongbook.js?v=2"></script>
 <script>
 // [화자/태그, 영어, 한국어]
 const DATA = {
@@ -2276,12 +2288,14 @@ const STOP = new Set(["the","a","an","and","or","but","to","of","in","on","at","
 
 function flatItems() {
   let n = 0;
-  const out = [];
+  const out = [], seen = {};
   DATA[cur.lesson][cur.part].forEach((sec, si) => {
     // 통합 탭이어도 오답은 원래 과로 기록
     const L = cur.lesson.length > 1 ? [...cur.lesson].find(l => DATA[l][cur.part].includes(sec)) : cur.lesson;
     sec.items.forEach((it, ii) => {
-      const id = "p|" + L + "|" + cur.part + "|" + cur.mode + "|" + it[1];
+      // 한 파트에 같은 문장이 또 나오면 두 번째부터 번호를 붙여 오답 기록이 합쳐지지 않게
+      const k = seen[L + it[1]] = (seen[L + it[1]] || 0) + 1;
+      const id = "p|" + L + "|" + cur.part + "|" + cur.mode + "|" + it[1] + (k > 1 ? "|" + k : "");
       if (WB.REVIEW && !WB.inReview(id)) return;
       out.push({ n: ++n, si, ii, tag: it[0], en: it[1], ko: it[2], id, L, sec: sec.t });
     });
@@ -2329,7 +2343,7 @@ function render() {
     const items = bySec[si] || [];
     if (!items.length) return "";
     const r0 = String(items[0].n).padStart(2, "0"), r1 = String(items[items.length - 1].n).padStart(2, "0");
-    return '<div class="section"><div class="sechead"><span class="range">' + r0 + "–" + r1 + '</span><span class="st">' + esc(sec.t) + '</span><span class="ss">' + esc(sec.s) + "</span></div>" +
+    return '<div class="section"><div class="sechead"><span class="range">' + r0 + "–" + r1 + '</span><span class="st">' + (cur.lesson.length > 1 ? items[0].L + "과 · " : "") + esc(sec.t) + '</span><span class="ss">' + esc(sec.s) + "</span></div>" +
       items.map(f => renderItem(f, s)).join("") + "</div>";
   }).join("");
   updateFill();
@@ -2345,7 +2359,7 @@ function renderItem(f, s) {
   if (cur.mode === "write") {
     body = '<div class="top"><span class="no">' + String(f.n).padStart(2, "0") + "</span>" + tag + star +
       '<span class="ko">' + esc(f.ko) + "</span></div>" +
-      '<input class="writein" data-n="' + f.n + '" value="' + esc(s.ans[f.n] || "") + '" placeholder="Write the English sentence..." autocomplete="off" spellcheck="false">';
+      '<textarea class="writein" rows="2" aria-label="영어 문장" data-n="' + f.n + '" placeholder="Write the English sentence..." autocomplete="off" autocapitalize="off" spellcheck="false">' + esc(s.ans[f.n] || "") + "</textarea>";
   } else {
     const toks = f.en.split(" ");
     const bl = s.blanks[f.n];
@@ -2356,8 +2370,8 @@ function renderItem(f, s) {
       const suf = t.slice(t.indexOf(core) + core.length);
       const val = (s.ans[f.n] || {})[i] || "";
       const ph = s.hint ? core[0] + "…" : "";
-      return esc(pre) + '<input class="blank' + (s.hint ? " hint" : "") + '" data-n="' + f.n + '" data-i="' + i +
-        '" size="' + Math.max(4, core.length) + '" value="' + esc(val) + '" placeholder="' + ph + '" autocomplete="off" spellcheck="false">' + esc(suf);
+      return esc(pre) + '<input class="blank' + (s.hint ? " hint" : "") + '" aria-label="빈칸" autocapitalize="off" data-n="' + f.n + '" data-i="' + i +
+        '" size="' + (Math.max(4, core.length) + 2) + '" value="' + esc(val) + '" placeholder="' + ph + '" autocomplete="off" spellcheck="false">' + esc(suf);
     });
     body = '<div class="top"><span class="no">' + String(f.n).padStart(2, "0") + "</span>" + tag + star +
       '<span class="en-line">' + parts.join(" ") + "</span></div>" +
@@ -2376,14 +2390,9 @@ document.addEventListener("input", e => {
   } else return;
   updateFill();
 });
-document.addEventListener("keydown", e => {
-  if (e.key !== "Enter") return;
-  const cls = e.target.classList;
-  if (!cls.contains("writein") && !cls.contains("blank")) return;
-  const all = [...document.querySelectorAll(".writein, .blank")];
-  const next = all[all.indexOf(e.target) + 1];
-  if (next) { next.focus(); next.scrollIntoView({ block: "center" }); }
-});
+document.addEventListener("keydown", e => nextField(e, ".writein, .blank"));
+const hasAns = s => Object.values(s.ans).some(a => JSON.stringify(a).replace(/[^A-Za-z]/g, ""));
+window.dirty = () => Object.values(store).some(s => !s.graded && hasAns(s));
 
 function updateFill() {
   const flats = flatItems(), s = st();
@@ -2401,17 +2410,20 @@ function setView(l, p, m) {
   if (!DATA[cur.lesson][cur.part]) cur.part = "reading";   // 6과엔 아직 단어 유인물이 없음
   if (p) cur.part = p;
   if (m) cur.mode = m;
+  setQ(cur);
   render();
   window.scrollTo({ top: 0 });
 }
 
 function resetView() {
   const s = st();
+  if (!okLose(hasAns(s))) return;
   s.ans = {}; s.graded = null; s.over = {}; s.open = {}; s.wb = {};
   render();
 }
 function reBlank() {
   const s = st();
+  if (!okLose(hasAns(s))) return;
   s.blanks = {}; s.ans = {}; s.graded = null; s.over = {}; s.open = {}; s.wb = {};
   render();
 }

@@ -105,9 +105,9 @@
 
   .card .head { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; }
   .card .no { color: var(--muted); font-size: 12px; font-variant-numeric: tabular-nums; min-width: 20px; }
-  .card .word { font-family: "Lora", Georgia, serif; font-size: 21px; font-weight: 600; letter-spacing: .1px; }
-  .card .def { font-family: "Lora", Georgia, serif; font-size: 16px; font-weight: 500; flex: 1; min-width: 200px; }
-  .card .exline { font-family: "Lora", Georgia, serif; font-size: 16.5px; line-height: 2; flex: 1; min-width: 200px; }
+  .card .word { font-family: "Lora", "Noto Sans KR", Georgia, serif; font-size: 21px; font-weight: 600; letter-spacing: .1px; }
+  .card .def { font-family: "Lora", "Noto Sans KR", Georgia, serif; font-size: 16px; font-weight: 500; flex: 1; min-width: 200px; }
+  .card .exline { font-family: "Lora", "Noto Sans KR", Georgia, serif; font-size: 16.5px; line-height: 2; flex: 1; min-width: 200px; }
   .badge {
     font-size: 11px; font-weight: 700; letter-spacing: .5px;
     padding: 2px 8px; border-radius: 999px; background: var(--accent-soft); color: var(--accent);
@@ -133,12 +133,12 @@
     padding: 8px 12px;
   }
   .meaning { flex: 1; min-width: 200px; }
-  .wordin { width: 200px; font-family: "Lora", Georgia, serif; }
+  .wordin { width: 200px; font-family: "Lora", "Noto Sans KR", Georgia, serif; }
   .wordin.sentin { width: 100%; font-size: 16px; }
   .meaning:focus, .wordin:focus, .blank:focus { outline: 2px solid var(--accent); outline-offset: -1px; }
   .meaning::placeholder, .wordin::placeholder { color: var(--muted); opacity: .7; }
   .blank {
-    font-family: "Lora", Georgia, serif; font-size: 15.5px; color: var(--ink);
+    font-family: "Lora", "Noto Sans KR", Georgia, serif; font-size: 15.5px; color: var(--ink);
     background: var(--bg); border: none; border-bottom: 2px solid var(--accent);
     padding: 1px 6px; text-align: center;
   }
@@ -150,13 +150,20 @@
   .result .ans { color: var(--muted); margin-top: 2px; }
   .result .ans b { color: var(--ink); font-weight: 500; }
   .result .ans .pl { color: var(--accent); font-weight: 700; margin-right: 2px; }
-  .result .ans .exq { font-family: "Lora", Georgia, serif; }
+  .result .ans .exq { font-family: "Lora", "Noto Sans KR", Georgia, serif; }
   .overbtn { margin-top: 8px; font-size: 12px; padding: 4px 10px; }
   .overbtn.on { background: var(--over); border-color: var(--over); color: #fff; }
   .note { font-size: 11px; color: var(--over); font-weight: 700; margin-left: 6px; }
 
   footer { max-width: 760px; margin: 0 auto 40px; padding: 0 16px; color: var(--muted); font-size: 12px; }
   footer a { color: var(--accent); }
+  /* QA: 좁은 화면에서 내비가 한 글자씩 쪼개지지 않게 */
+  .sitenav { flex-wrap: wrap; } .sitenav a { white-space: nowrap; }
+  .meaning, .wordin, .blank { font-size: 16px; }
+  textarea.sentin { resize: none; field-sizing: content; line-height: 1.5; display: block; }
+  .poschips label { padding: 7px 14px; } .overbtn { padding: 7px 12px; font-size: 13px; }
+  @media (max-width: 480px) { #topbar h1 small:not(.rv) { display: none; } #topbar .inner { padding: 8px 16px; } }
+  @media (max-width: 480px) { .sitenav { padding: 6px 8px; gap: 2px; } .sitenav a { padding: 4px 9px; font-size: 12.5px; } }
 </style>
 </head>
 <body>
@@ -193,7 +200,7 @@
 
 <footer id="footNote"></footer>
 
-<script src="wrongbook.js"></script>
+<script src="wrongbook.js?v=2"></script>
 <script>
 // ════════ 시험 1: 교과서 WORDS (60문항) ════════
 // mean: 품사 블록 배열. groups = 서로 다른 의미(전부/하나 필요), 그룹 안 배열 = 동의어(하나면 인정)
@@ -419,6 +426,9 @@ const POS_ALL = ["명", "동", "형", "부"];
 const Q = new URLSearchParams(location.search);
 let curType = Q.get("type") || (FINAL ? "defs" : "words");
 let curLesson = Q.get("lesson") || LESSONS[0][0];
+// 주소에 이 시험에 없는 탭이 적혀 있으면 첫 탭으로
+if (!TYPES.some(t => t[0] === curType)) curType = TYPES[0][0];
+if (!LESSONS.some(l => l[0] === curLesson)) curLesson = LESSONS[0][0];
 if (FINAL) document.title = "단어 시험장 · 기말";
 if (WB.REVIEW) document.title = "오답 다시 풀기 · " + document.title;
 const store = {};   // type|lesson → { order, state: {idx → {...}}, graded: bool }
@@ -474,6 +484,7 @@ function render() {
     '<button class="' + (curType === tt[0] ? "on" : "") + '" onclick="setType(\'' + tt[0] + '\')">' + tt[1] + "</button>").join("");
   document.getElementById("lessonRow").innerHTML = curType === "words" ? "" : LESSONS.map(l =>
     '<button class="' + (curLesson === l[0] ? "on" : "") + '" onclick="setLesson(\'' + l[0] + '\')">' + l[1] + "</button>").join("");
+  document.getElementById("subTitle").className = WB.REVIEW ? "rv" : "";
   document.getElementById("subTitle").textContent = (WB.REVIEW ? "❗ 오답 다시 풀기 · " + S().order.length + "문항" : (FINAL ? "2학기 기말 · " : "2학기 중간 · ") + t[2] + " · " + bank().length + "문항");
   document.getElementById("footNote").textContent = t[3] + " 자동 채점 후 \"정답 처리\"로 선생님이 직접 인정할 수 있어요.";
 
@@ -504,7 +515,7 @@ function cardWords(idx, i) {
     (w.all ? '<span class="note">모든 뜻 필수</span>' : "") +
     '<span class="verdict"></span></div>' +
     '<div class="row">' + chips +
-    '<input class="meaning" type="text" value="' + esc(st.mean || "") + '" placeholder="뜻을 입력하세요" autocomplete="off" spellcheck="false">' +
+    '<input class="meaning" type="text" aria-label="뜻" value="' + esc(st.mean || "") + '" placeholder="뜻을 입력하세요" autocomplete="off" spellcheck="false">' +
     '</div><div class="result"></div>';
 }
 function cardDefs(idx, i) {
@@ -512,15 +523,15 @@ function cardDefs(idx, i) {
   return '<div class="head"><span class="no">' + String(i + 1).padStart(2, "0") + '</span>' +
     '<span class="def">' + esc(w.def) + '</span><span class="verdict"></span></div>' +
     '<div class="row">' +
-    '<input class="wordin" type="text" value="' + esc(st.word || "") + '" placeholder="영어 단어" autocomplete="off" spellcheck="false">' +
-    '<input class="meaning" type="text" value="' + esc(st.mean || "") + '" placeholder="한글 뜻" autocomplete="off" spellcheck="false">' +
+    '<input class="wordin" type="text" aria-label="영어 단어" autocapitalize="off" value="' + esc(st.word || "") + '" placeholder="영어 단어" autocomplete="off" spellcheck="false">' +
+    '<input class="meaning" type="text" aria-label="뜻" value="' + esc(st.mean || "") + '" placeholder="한글 뜻" autocomplete="off" spellcheck="false">' +
     '</div><div class="result"></div>';
 }
 function cardSents(idx, i) {
   const w = bank()[idx], st = S().state[idx] || {};
   return '<div class="head"><span class="no">' + String(i + 1).padStart(2, "0") + '</span>' +
     '<span class="def">' + esc(w.exko) + '</span><span class="verdict"></span></div>' +
-    '<div class="row"><input class="wordin sentin" type="text" value="' + esc(st.word || "") + '" placeholder="예문 전체를 영어로" autocomplete="off" spellcheck="false"></div>' +
+    '<div class="row"><textarea class="wordin sentin" rows="2" aria-label="영어 문장" placeholder="예문 전체를 영어로" autocomplete="off" autocapitalize="off" spellcheck="false">' + esc(st.word || "") + "</textarea></div>" +
     '<div class="result"></div>';
 }
 function cardBlanks(idx, i) {
@@ -529,7 +540,7 @@ function cardBlanks(idx, i) {
   const pre = w.ex.slice(0, at), post = w.ex.slice(at + w.form.length);
   return '<div class="head"><span class="no">' + String(i + 1).padStart(2, "0") + '</span>' +
     '<span class="exline">' + esc(pre) +
-    '<input class="blank" type="text" size="' + Math.max(6, w.form.length) + '" value="' + esc(st.word || "") + '" autocomplete="off" spellcheck="false">' +
+    '<input class="blank" type="text" aria-label="빈칸" autocapitalize="off" size="' + (Math.max(6, w.form.length) + 2) + '" value="' + esc(st.word || "") + '" autocomplete="off" spellcheck="false">' +
     esc(post) + '</span><span class="verdict"></span></div>' +
     '<div class="exko">' + esc(w.exko) + '</div><div class="result"></div>';
 }
@@ -549,12 +560,9 @@ document.addEventListener("change", e => {
   const st = s.state[idx] = s.state[idx] || {};
   st.pos = [...card.querySelectorAll(".poschips input:checked")].map(i => i.value);
 });
-document.addEventListener("keydown", e => {
-  if (e.key !== "Enter" || !e.target.matches(".meaning, .wordin, .blank")) return;
-  const all = [...document.querySelectorAll(".meaning, .wordin, .blank")];
-  const next = all[all.indexOf(e.target) + 1];
-  if (next) { next.focus(); next.scrollIntoView({ block: "center" }); }
-});
+document.addEventListener("keydown", e => nextField(e, ".meaning, .wordin, .blank"));
+const hasAns = s => Object.values(s.state).some(st => (st.mean || "").trim() || (st.word || "").trim() || (st.pos || []).length);
+window.dirty = () => Object.values(store).some(s => !s.graded && hasAns(s));
 
 function updateProgress() {
   const s = S();
@@ -567,10 +575,11 @@ function updateProgress() {
   document.getElementById("progress").textContent = "작성 " + done + " / " + s.order.length;
 }
 
-function setType(t) { curType = t; render(); window.scrollTo({ top: 0 }); }
-function setLesson(l) { curLesson = l; render(); window.scrollTo({ top: 0 }); }
+function setType(t) { curType = t; setQ({ type: curType, lesson: curLesson }); render(); window.scrollTo({ top: 0 }); }
+function setLesson(l) { curLesson = l; setQ({ type: curType, lesson: curLesson }); render(); window.scrollTo({ top: 0 }); }
 function shuffleAll() {
   const s = S();
+  if (!okLose(hasAns(s))) return;
   shuffleOrder(s.order);
   s.state = {}; s.graded = false;
   render(); window.scrollTo({ top: 0 });
