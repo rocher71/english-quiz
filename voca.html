@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
 <title>단어 시험</title>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&family=Lora:wght@500;600&family=Noto+Sans+KR:wght@400;500;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@500;700;800&family=Source+Sans+3:ital,wght@0,500;0,600;0,700;1,500&display=swap">
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; }
   :root {
@@ -13,7 +13,7 @@
     --accent: #a8402f; --good: #4f7a4a; --bad: #a8402f; --bad-soft: #f6e5e1; --over: #8a5d12;
   }
   html { scroll-padding: 80px 0 40px; }
-  body { background: var(--bg); color: var(--ink); font-family: "Noto Sans KR", "Apple SD Gothic Neo", sans-serif; font-size: 15px; line-height: 1.55; word-break: keep-all; }
+  body { background: var(--bg); color: var(--ink); font-family: "Noto Sans KR", "Apple SD Gothic Neo", sans-serif; font-weight: 500; font-size: 15px; line-height: 1.55; word-break: keep-all; }
   [hidden] { display: none !important; }
   .sitenav { display: flex; gap: 4px; justify-content: center; align-items: center; flex-wrap: wrap; background: var(--ink); padding: 8px 16px; }
   .sitenav a { color: rgba(255,255,255,.75); text-decoration: none; font-size: 13px; font-weight: 500; padding: 4px 14px; border-radius: 999px; white-space: nowrap; display: inline-flex; align-items: center; min-height: 40px; }
@@ -21,7 +21,7 @@
   .sitenav a.on { background: var(--accent); color: #fff; font-weight: 700; }
   .wrap { max-width: 680px; margin: 0 auto; padding: 0 16px; }
   header { text-align: center; padding: 36px 16px 18px; }
-  h1 { font-family: "Gowun Batang", serif; font-size: clamp(27px, 6vw, 36px); letter-spacing: 2px; }
+  h1 { font-family: "Noto Sans KR", "Apple SD Gothic Neo", sans-serif; font-size: clamp(27px, 6vw, 36px); letter-spacing: -.5px; }
   header p { color: var(--muted); font-size: 14px; margin-top: 6px; }
   button, .btn, select {
     font-family: inherit; font-size: 14px; font-weight: 500; min-height: 40px; padding: 8px 16px; border-radius: 8px;
@@ -37,7 +37,7 @@
   #warn { position: sticky; top: 0; z-index: 6; height: 40px; line-height: 40px; background: var(--bad); color: #fff; font-weight: 700; font-size: 14px; text-align: center; white-space: nowrap; overflow: hidden; }
   #warn:not([hidden]) ~ #app :is(#bar, .stick) { top: 40px; }
   .panel { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 20px; margin-bottom: 16px; }
-  .panel h2 { font-family: "Gowun Batang", serif; font-size: 18px; margin-bottom: 10px; }
+  .panel h2 { font-family: "Noto Sans KR", "Apple SD Gothic Neo", sans-serif; font-size: 18px; margin-bottom: 10px; }
   .panel p { color: var(--muted); font-size: 14px; margin-bottom: 12px; }
   .rng { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 14px; }
   .rng label { display: flex; align-items: center; gap: 8px; min-height: 44px; padding: 8px 16px; border: 1px solid var(--line); border-radius: 8px; background: #fff; cursor: pointer; }
@@ -54,7 +54,7 @@
   .item.g { border-left-color: var(--good); } .item.b { border-left-color: var(--bad); } .item.o { border-left-color: var(--over); }
   .top { display: flex; gap: 10px; align-items: baseline; flex-wrap: wrap; }
   .no { color: var(--muted); font-size: 13px; font-variant-numeric: tabular-nums; }
-  .word { font-family: "Lora", Georgia, serif; font-size: 22px; font-weight: 600; overflow-wrap: anywhere; }
+  .word { font-family: "Source Sans 3", "Noto Sans KR", "Apple SD Gothic Neo", sans-serif; font-size: 22px; font-weight: 600; overflow-wrap: anywhere; }
   .verdict { margin-left: auto; font-size: 13px; font-weight: 700; }
   .g .verdict { color: var(--good); } .b .verdict { color: var(--bad); } .o .verdict { color: var(--over); }
   .chips { display: flex; gap: 5px; margin-top: 10px; }
@@ -66,8 +66,21 @@
   .mean b { flex: none; width: 20px; text-align: center; }
   .mean input { flex: 1; min-width: 0; min-height: 44px; font: inherit; font-size: 16px; color: var(--ink); background: #fff; border: 1px solid #b9ae98; border-radius: 8px; padding: 8px 12px; }
 
+  /* 채점 결과: 오답은 크고 빨갛게, 정답은 작고 흐리게 */
+  .res .item { position: relative; border-left-width: 1px; padding-left: 64px; }
+  .res .item::before { position: absolute; left: 10px; top: 8px; width: 44px; text-align: center; font-size: 38px; font-weight: 700; line-height: 1.1; }
+  .res .b, .res .o { border-width: 2px; }
+  .res .b { background: #fbe3de; border-color: #c0392b; } .res .b::before { content: "✕"; color: #c0392b; } .res .b .word { color: #a32a1d; }
+  .res .o { background: #fbf0d9; border-color: #b98a2e; } .res .o::before { content: "△"; color: var(--over); }
+  .res .g { background: transparent; border-color: var(--line); padding-top: 8px; padding-bottom: 8px; }
+  .res .g::before { content: "○"; color: var(--good); font-size: 26px; top: 7px; }
+  .res .g .word { font-size: 19px; } .res .g .ans { margin-top: 0; font-size: 14px; } .res .g .ans b { color: var(--muted); font-weight: 500; }
+  .res .fails span { display: inline-block; background: #c0392b; color: #fff; font-size: 14px; border-radius: 6px; padding: 2px 10px; margin: 4px 6px 0 0; }
+  .nums { padding: 14px 16px; } .nums h2 { font-size: 15px; color: #a32a1d; margin-bottom: 8px; }
+  .nums div { display: grid; grid-template-columns: repeat(auto-fill, minmax(42px, 1fr)); gap: 5px; max-height: 220px; overflow-y: auto; }
+  .nums button { padding: 0; background: #c0392b; border-color: #c0392b; color: #fff; font-weight: 700; font-variant-numeric: tabular-nums; }
   .score { text-align: center; }
-  .score .n { font-family: "Gowun Batang", serif; font-size: 44px; font-weight: 700; line-height: 1.2; }
+  .score .n { font-family: "Noto Sans KR", "Apple SD Gothic Neo", sans-serif; font-size: 44px; font-weight: 700; line-height: 1.2; }
   .score .n small { font-size: 22px; color: var(--muted); }
   .btns { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 14px; }
   .stick { position: sticky; top: 0; z-index: 5; align-items: center; background: var(--bg); padding: 10px 0; margin-bottom: 4px; }
@@ -242,16 +255,17 @@ function resultView(id) {
   const T = x.items.length, auto = x.items.filter(i => !i.f.length).length, over = x.items.filter(i => i.f.length && i.over).length, bad = T - auto - over;
   const list = x.items.map((i, n) => [i, n]).filter(([i]) => ui.all || i.f.length);
   const allOpen = x.items.every((i, n) => !i.f.length || ui.open.has(n));
-  app.innerHTML = head("시험 결과", esc(x.label) + " · " + when(x.t), "") + '<div class="wrap">' +
+  app.innerHTML = head("시험 결과", esc(x.label) + " · " + when(x.t), "") + '<div class="wrap res">' +
     '<div class="panel score"><div class="n">' + (auto + over) + "<small> / " + T + "</small></div>" +
     "<p style=\"margin:0\">" + (bad ? "오답 " + bad + "개" : "🎉 전부 맞았어요") + (over ? " · 선생님 인정 " + over + "개" : "") + "</p></div>" +
-    '<div class="btns stick"><b>' + (auto + over) + " / " + T + '</b><button data-f="0"' + (ui.all ? "" : ' class="on"') + '>틀린 것만</button><button data-f="1"' + (ui.all ? ' class="on"' : "") + ">전체 보기</button>" +
+    (bad ? '<div class="panel nums"><h2>틀린 번호 <span class="note">누르면 그 문항으로 가요</span></h2><div>' + x.items.map((i, n) => VC.good(i) ? "" : '<button data-jump="' + n + '" aria-label="' + (n + 1) + '번으로 이동">' + (n + 1) + "</button>").join("") + "</div></div>" : "") +
+    '<div class="btns stick"><b>' + (auto + over) + " / " + T + '</b><button data-f="0"' + (ui.all ? "" : ' class="on"') + '>틀린 것만</button><button data-f="1"' + (ui.all ? ' class="on"' : "") + ">전체</button>" +
     (auto < T && !lock ? '<button id="openAll">' + (allOpen ? "정답 모두 닫기" : "정답 모두 공개") + "</button>" : "") + "</div>" +
     (list.length ? list.map(([i, n]) => {
       const ok = !i.f.length, op = ui.open.has(n);
       return '<div class="item ' + (ok ? "g" : i.over ? "o" : "b") + '" data-n="' + n + '"><div class="top"><span class="no">' + (n + 1) + '</span><span class="word" lang="en">' + esc(nameOf(i.k)) + '</span><span class="verdict">' + (ok ? "정답" : i.over ? "선생님 인정" : "오답") + "</span></div>" +
-        '<div class="mine">' + (lock ? LOCK : mine(i)) + "</div>" +
-        (ok || lock ? "" : '<div class="fails">' + i.f.map(f => "✗ " + esc(f)).join("　") + "</div>") +
+        (ok && !lock ? "" : '<div class="mine">' + (lock ? LOCK : mine(i)) + "</div>") +
+        (ok || lock || i.over ? "" : '<div class="fails">' + i.f.map(f => "<span>✗ " + esc(f) + "</span>").join("") + "</div>") +
         (!lock && (ok || op) ? '<div class="ans">' + answer(i.k) + "</div>" : "") +
         (ok || lock ? "" : '<div class="acts"><button data-open>' + (op ? "정답 닫기" : "정답 공개") + "</button>" + (op ? "<button data-over" + (i.over ? ' class="on"' : "") + ">" + (i.over ? "✓ 인정됨 (취소)" : "정답 처리") + "</button>" : "") + "</div>") + "</div>";
     }).join("") : '<div class="empty">틀린 단어가 없어요.</div>') +
@@ -303,6 +317,7 @@ app.addEventListener("click", e => {
   if (b.id === "retry") return begin(todo().map(r => r.k), "오답 재시험");
   if (b.id === "drop") { if (confirm("풀던 시험과 쓴 답을 지울까요? 되돌릴 수 없어요.")) { edit(d => d.cur = null); cur = null; route(); } return; }
   if (b.id === "gap") { const L = cur.items.length, n = cur.items.map((_, j) => ((ui.gap ?? -1) + 1 + j) % L).find(j => !written(cur.items[j])) ?? -1; ui.gap = n; return n < 0 ? alert("빈 문항이 없어요.") : focusItem($$(".item")[n]); }
+  if (D.jump) return $('.item[data-n="' + D.jump + '"]').scrollIntoView({ block: "start" });
   if (D.f) { ui.all = D.f === "1"; return resultView(rid); }
   if (D.w) { ui.wall = D.w === "1"; return wrongView(); }
   if (b.id === "detAll") { const ds = $$("details"), op = ds.some(d => !d.open); ds.forEach(d => d.open = op); b.textContent = op ? "정답 모두 접기" : "정답 모두 펼치기"; return; }
