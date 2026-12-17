@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>지난 내신</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&family=Noto+Sans+KR:wght@400;500;700&display=swap">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --bg: #f2ede3; --card: #fbf8f1; --ink: #35322c; --muted: #6f685a;
+    --line: #ddd5c4; --accent: #a8402f;
+  }
+  body {
+    background: var(--bg); color: var(--ink);
+    font-family: "Noto Sans KR", "Apple SD Gothic Neo", sans-serif;
+    min-height: 100vh; display: flex; flex-direction: column;
+    align-items: center; padding: 40px 16px; word-break: keep-all;
+  }
+  .eyebrow { font-size: 12px; font-weight: 700; letter-spacing: 6px; color: var(--accent); }
+  h1 { font-family: "Gowun Batang", serif; font-size: clamp(30px, 6vw, 44px); letter-spacing: 3px; margin: 12px 0 34px; }
+  nav { display: flex; flex-direction: column; gap: 14px; width: 100%; max-width: 460px; }
+  nav a {
+    display: block; background: var(--card); border: 1px solid var(--line); border-radius: 10px;
+    padding: 20px 24px; text-decoration: none; color: var(--ink);
+    box-shadow: 0 2px 8px rgba(53, 50, 44, .06);
+  }
+  nav a:hover { border-color: var(--accent); }
+  nav a .t { font-family: "Gowun Batang", serif; font-weight: 700; font-size: 19px; }
+  nav a .d { color: var(--muted); font-size: 14px; margin-top: 4px; }
+  section { width: 100%; max-width: 460px; margin-bottom: 30px; }
+  h2 {
+    font-family: "Gowun Batang", serif; font-size: 17px; font-weight: 700;
+    margin: 0 0 10px 4px; padding-bottom: 6px; border-bottom: 1px solid var(--line);
+  }
+  h2 span { font-family: "Noto Sans KR", sans-serif; font-size: 12px; font-weight: 500; color: var(--muted); margin-left: 6px; }
+  nav a .t small { font-family: "Noto Sans KR", sans-serif; font-size: 13px; color: var(--accent); }
+  nav a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .back { align-self: center; width: 100%; max-width: 460px; color: var(--muted); font-size: 14px; text-decoration: none; padding: 8px 4px; margin: -20px 0 12px; }
+  dl { display: grid; grid-template-columns: max-content 1fr; gap: 4px 14px; font-size: 14px; margin: 0 4px 14px; }
+  dt { color: var(--muted); }
+</style>
+</head>
+<body>
+  <a class="back" href="index.html">← 홈</a>
+  <div class="eyebrow">동아(이병민) 중2</div>
+  <h1>지난 내신</h1>
+
+  <section>
+    <nav>
+      <a href="wrong.html" style="border-color:var(--accent)">
+        <div class="t">내신·문법 오답 노트 ❗ <small id="wn"></small></div>
+        <div class="d">단어 · 본문 · Idiom · 문법 연습에서 틀린 문제 모아 보기 · 오답만 다시 풀기</div>
+      </a>
+    </nav>
+  </section>
+
+  <section>
+    <h2>2학기 기말 <span>7과 · 8과</span></h2>
+    <dl>
+      <dt>시험일</dt><dd>2026. 12. 10.</dd>
+      <dt>문법 범위</dt><dd>목적격 관계대명사 · 접속사 although · 의문사 + to부정사 · so ~ that</dd>
+      <dt>남은 오답</dt><dd id="fin">–</dd>
+    </dl>
+    <nav>
+      <a href="words.html?exam=final">
+        <div class="t">단어 시험장 📝</div>
+        <div class="d">학교 유인물 영영풀이 · 예문 빈칸 · 예문 영작 — 7과 31 + 8과 30 (통합 61문항)</div>
+      </a>
+      <a href="passages.html?exam=final">
+        <div class="t">본문 시험장 ✍️</div>
+        <div class="d">7과 · 8과 · 통합 — Reading · Dialogues · Extra Reading · 단어 예문 (영작 &amp; 빈칸)</div>
+      </a>
+      <a href="idioms.html">
+        <div class="t">Idiom 연습 💬</div>
+        <div class="d">p.132–133 · Worksheet idiom 13개 — 뜻이 드러나게 문장 바꿔 쓰기</div>
+      </a>
+    </nav>
+  </section>
+
+  <section>
+    <h2>2학기 중간 <span>5과 · 6과</span></h2>
+    <dl>
+      <dt>시험일</dt><dd>2026. 9. 28.</dd>
+      <dt>문법 범위</dt><dd>The 비교급, the 비교급 · 가주어 It ~ to부정사 · 수 일치 · 지각동사</dd>
+      <dt>남은 오답</dt><dd id="mid">–</dd>
+    </dl>
+    <nav>
+      <a href="words.html">
+        <div class="t">단어 시험장 📝</div>
+        <div class="d">교과서 WORDS 60 · 영영풀이/예문 빈칸/예문 영작 5과 33 + 6과 32 (통합 65문항)</div>
+      </a>
+      <a href="passages.html">
+        <div class="t">본문 시험장 ✍️</div>
+        <div class="d">5과 · 6과 · 통합 — Reading · Dialogues · Extra Reading · 단어 예문 (영작 &amp; 빈칸)</div>
+      </a>
+      <a href="notes.html">
+        <div class="t">핵심 정리 📌</div>
+        <div class="d">6과 수 일치 표 + 교과서·유인물 속 실제 문장 모음</div>
+      </a>
+    </nav>
+  </section>
+
+
+<script src="wrongbook.js?v=3"></script>
+<script>
+  addEventListener("pageshow", () => {
+    const left = Object.values(WB.load()).filter(r => !r.ok), num = f => left.filter(r => f(r.url || "")).length;
+    const fin = num(u => /exam=final|idioms\.html/.test(u)), mid = num(u => /^(words|passages)\.html/.test(u) && !/exam=final/.test(u)), gr = num(u => /^grammar\.html/.test(u));
+    document.getElementById("wn").textContent = left.length ? "다시 풀 문제 " + left.length + "개" + (gr ? " (문법 " + gr + "개 포함)" : "") : "";
+    document.getElementById("fin").textContent = fin ? fin + "개" : "없음";
+    document.getElementById("mid").textContent = mid ? mid + "개" : "없음";
+  });
+</script>
+</body>
+</html>

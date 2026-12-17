@@ -1,0 +1,364 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>단어 시험</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&family=Lora:wght@500;600&family=Noto+Sans+KR:wght@400;500;700&display=swap">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --bg: #f2ede3; --card: #fbf8f1; --ink: #35322c; --muted: #6f685a; --line: #ddd5c4;
+    --accent: #a8402f; --good: #4f7a4a; --bad: #a8402f; --bad-soft: #f6e5e1; --over: #8a5d12;
+  }
+  html { scroll-padding: 80px 0 40px; }
+  body { background: var(--bg); color: var(--ink); font-family: "Noto Sans KR", "Apple SD Gothic Neo", sans-serif; font-size: 15px; line-height: 1.55; word-break: keep-all; }
+  [hidden] { display: none !important; }
+  .sitenav { display: flex; gap: 4px; justify-content: center; align-items: center; flex-wrap: wrap; background: var(--ink); padding: 8px 16px; }
+  .sitenav a { color: rgba(255,255,255,.75); text-decoration: none; font-size: 13px; font-weight: 500; padding: 4px 14px; border-radius: 999px; white-space: nowrap; display: inline-flex; align-items: center; min-height: 40px; }
+  .sitenav a:hover { color: #fff; }
+  .sitenav a.on { background: var(--accent); color: #fff; font-weight: 700; }
+  .wrap { max-width: 680px; margin: 0 auto; padding: 0 16px; }
+  header { text-align: center; padding: 36px 16px 18px; }
+  h1 { font-family: "Gowun Batang", serif; font-size: clamp(27px, 6vw, 36px); letter-spacing: 2px; }
+  header p { color: var(--muted); font-size: 14px; margin-top: 6px; }
+  button, .btn, select {
+    font-family: inherit; font-size: 14px; font-weight: 500; min-height: 40px; padding: 8px 16px; border-radius: 8px;
+    border: 1px solid var(--line); background: var(--card); color: var(--ink); cursor: pointer;
+  }
+  button.primary { background: var(--accent); border-color: var(--accent); color: #fff; font-weight: 700; }
+  button.big { display: block; width: 100%; padding: 14px; font-size: 16px; }
+  button:disabled { opacity: .45; cursor: default; }
+  button.on { background: var(--ink); border-color: var(--ink); color: #fff; font-weight: 700; }
+  :is(button, .btn, select, input, a, summary):focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .tabs { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; margin-bottom: 20px; }
+  .tabs button { border-radius: 999px; }
+  #warn { position: sticky; top: 0; z-index: 6; height: 40px; line-height: 40px; background: var(--bad); color: #fff; font-weight: 700; font-size: 14px; text-align: center; white-space: nowrap; overflow: hidden; }
+  #warn:not([hidden]) ~ #app :is(#bar, .stick) { top: 40px; }
+  .panel { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 20px; margin-bottom: 16px; }
+  .panel h2 { font-family: "Gowun Batang", serif; font-size: 18px; margin-bottom: 10px; }
+  .panel p { color: var(--muted); font-size: 14px; margin-bottom: 12px; }
+  .rng { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 14px; }
+  .rng label { display: flex; align-items: center; gap: 8px; min-height: 44px; padding: 8px 16px; border: 1px solid var(--line); border-radius: 8px; background: #fff; cursor: pointer; }
+  .rng label:has(input:checked) { border-color: var(--accent); }
+  .rng input { width: 18px; height: 18px; accent-color: var(--accent); }
+  .rng small { color: var(--muted); }
+  .cnt { display: flex; align-items: center; gap: 10px; margin-bottom: 16px; }
+  .cnt select { font-size: 16px; background: #fff; }
+
+  #bar { position: sticky; top: 0; z-index: 5; background: var(--bg); border-bottom: 1px solid var(--line); padding: 10px 0; margin-bottom: 16px; }
+  #bar .wrap { display: flex; gap: 8px; align-items: center; }
+  #prog { margin-right: auto; font-size: 14px; font-variant-numeric: tabular-nums; }
+  .item { background: var(--card); border: 1px solid var(--line); border-left: 4px solid var(--line); border-radius: 10px; padding: 14px 16px; margin-bottom: 10px; }
+  .item.g { border-left-color: var(--good); } .item.b { border-left-color: var(--bad); } .item.o { border-left-color: var(--over); }
+  .top { display: flex; gap: 10px; align-items: baseline; flex-wrap: wrap; }
+  .no { color: var(--muted); font-size: 13px; font-variant-numeric: tabular-nums; }
+  .word { font-family: "Lora", Georgia, serif; font-size: 22px; font-weight: 600; overflow-wrap: anywhere; }
+  .verdict { margin-left: auto; font-size: 13px; font-weight: 700; }
+  .g .verdict { color: var(--good); } .b .verdict { color: var(--bad); } .o .verdict { color: var(--over); }
+  .chips { display: flex; gap: 5px; margin-top: 10px; }
+  .chips label { position: relative; flex: 0 1 46px; min-width: 0; height: 42px; display: grid; place-items: center; border: 1px solid var(--line); border-radius: 8px; background: #fff; font-size: 15px; cursor: pointer; user-select: none; }
+  .chips label:has(input:checked) { background: var(--ink); border-color: var(--ink); color: #fff; font-weight: 700; }
+  .chips label:has(input:focus-visible) { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .chips input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
+  .mean { display: flex; align-items: center; gap: 10px; margin-top: 8px; }
+  .mean b { flex: none; width: 20px; text-align: center; }
+  .mean input { flex: 1; min-width: 0; min-height: 44px; font: inherit; font-size: 16px; color: var(--ink); background: #fff; border: 1px solid #b9ae98; border-radius: 8px; padding: 8px 12px; }
+
+  .score { text-align: center; }
+  .score .n { font-family: "Gowun Batang", serif; font-size: 44px; font-weight: 700; line-height: 1.2; }
+  .score .n small { font-size: 22px; color: var(--muted); }
+  .btns { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 14px; }
+  .stick { position: sticky; top: 0; z-index: 5; align-items: center; background: var(--bg); padding: 10px 0; margin-bottom: 4px; }
+  .stick b { margin-right: auto; font-variant-numeric: tabular-nums; }
+  .mine { margin-top: 6px; overflow-wrap: anywhere; } .mine i { font-style: normal; color: var(--muted); }
+  .fails { color: var(--bad); font-size: 13px; font-weight: 700; margin-top: 4px; }
+  .ans { margin-top: 6px; overflow-wrap: anywhere; } .ans b { color: var(--good); }
+  .pt { color: var(--muted); font-size: 13px; font-weight: 700; margin-right: 4px; }
+  .acts { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
+  .times { color: var(--bad); font-weight: 700; font-size: 14px; }
+  .done .times { color: var(--good); }
+  details { margin-top: 6px; } summary { cursor: pointer; color: var(--muted); font-size: 14px; padding: 6px 0; }
+  .log { font-size: 14px; color: var(--muted); margin-top: 6px; overflow-wrap: anywhere; }
+  .exrow { display: flex; gap: 8px; align-items: center; }
+  .exrow .go { flex: 1; min-width: 0; text-align: left; background: none; border: none; padding: 4px 0; }
+  .exrow .go b { font-size: 16px; } .exrow .go span { display: block; color: var(--muted); font-size: 13px; }
+  .empty { text-align: center; color: var(--muted); padding: 40px 16px; }
+  .note { color: var(--muted); font-size: 13px; }
+  footer { height: 60px; }
+  @media (max-width: 480px) {
+    .sitenav { padding: 6px 8px; gap: 2px; } .sitenav a { padding: 6px 9px; font-size: 12.5px; }
+    #bar button, .btns button { padding: 8px 12px; }
+  }
+</style>
+</head>
+<body>
+<nav class="sitenav">
+  <a href="index.html">🏠 홈</a>
+  <a href="voca.html" class="on">🔤 단어 시험</a>
+  <a href="grammar.html">🧩 문법 연습</a>
+  <a href="naesin.html">📚 지난 내신</a>
+</nav>
+<div id="warn" role="alert" hidden>저장이 안 되고 있어요. 이 창을 닫지 마세요.</div>
+<div id="app"></div>
+<input type="file" id="file" accept=".json,application/json" aria-label="백업 파일" hidden>
+<footer></footer>
+
+<script src="voca-data.js?v=2"></script>
+<script src="voca-core.js?v=2"></script>
+<script>
+const POS = ["명", "동", "형", "부", "전", "접", "감"];
+const WORD = {};
+Object.entries(VOCA).forEach(([c, es]) => es.forEach(e => WORD[c + "|" + e.w] = e));
+const app = document.getElementById("app");
+const $ = (s, r = app) => r.querySelector(s);
+const $$ = (s, r = app) => [...r.querySelectorAll(s)];
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const nameOf = k => k.slice(k.indexOf("|") + 1);
+const when = t => { const d = new Date(t); return d.getFullYear() + "." + (d.getMonth() + 1) + "." + d.getDate() + " " + String(d.getHours()).padStart(2, "0") + ":" + String(d.getMinutes()).padStart(2, "0"); };
+const shuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const todo = () => VC.stats(VC.load().exams).filter(r => !r.ok && WORD[r.k]);
+const written = i => i.pos.length > 0 && i.pos.every(p => (i.m[p] || "").trim());
+// 풀던 시험이 있으면 정답을 가림(누적 오답에서 답을 보고 이어 푸는 것 방지)
+const LOCK = '<span class="note">풀던 시험을 제출하면 정답이 보여요.</span>';
+const answer = k => VC.load().cur ? LOCK : WORD[k] ? WORD[k].ms.map(m => '<span class="pt">' + m.p + "</span><b>" + esc(m.m) + "</b>" + (m.opt ? ' <span class="note">(이 품사는 안 써도 정답)</span>' : "")).join("<br>") : "지금 단어 목록에 없는 단어예요.";
+const mine = i => i.pos.length ? i.pos.map(p => '<span class="pt">' + esc(p) + "</span>" + (esc((i.m[p] || "").trim()) || "<i>(뜻 안 씀)</i>")).join("　") : "<i>안 씀</i>";
+function edit(fn) { const d = VC.edit(fn); document.getElementById("warn").hidden = !VC.failed; return d; }
+
+// ───────── 화면 이동: #(시작) #exam #r=시험id #wrong #log ─────────
+let cur = null, ui = { open: new Set(), all: false, rid: 0 };
+function go(h) { if (location.hash === h || (!location.hash && h === "#")) route(); else location.hash = h; }
+function route() {
+  const h = location.hash.slice(1);
+  if (h === "exam") examView();
+  else if (h.startsWith("r=")) resultView(+h.slice(2));
+  else if (h === "wrong") wrongView();
+  else if (h === "log") logView();
+  else homeView();
+  scrollTo(0, 0);
+  if (h === "exam" && cur) {     // 이어 풀 때는 마지막으로 답한 문항의 다음으로
+    const c = $$(".item"), n = cur.items.map(i => i.pos.length > 0).lastIndexOf(true);
+    ui.gap = n;
+    if (n >= 0) focusItem(c[Math.min(n + 1, c.length - 1)]);
+  }
+}
+addEventListener("hashchange", route);
+const head = (t, p, tab) => "<header><h1>" + t + "</h1>" + (p ? "<p>" + p + "</p>" : "") + "</header>" +
+  '<div class="wrap tabs">' + [["#", "시험 보기"], ["#wrong", "누적 오답"], ["#log", "지난 기록"]].map(([x, n]) =>
+    '<button data-go="' + x + '"' + (x === tab ? ' class="on" aria-current="page"' : "") + ">" + n + "</button>").join("") + "</div>";
+
+// ───────── 시작 ─────────
+function homeView() {
+  const d = VC.load(), c = d.cur, w = todo().length;
+  app.innerHTML = head("단어 시험", "어원편 고등", "#") + '<div class="wrap">' +
+    (c ? '<div class="panel"><h2>풀던 시험이 있어요</h2><p>' + esc(c.label) + " · 작성 " + c.items.filter(written).length + " / " + c.items.length + " · " + when(c.id) + ' 시작</p><button class="primary big" data-go="#exam">이어서 풀기</button><button class="big" id="drop" style="margin-top:8px">이 시험 지우기</button></div>' : "") +
+    '<div class="panel"><h2>새 시험</h2><p>품사를 모두 고르고, 고른 품사마다 뜻을 하나씩 써요.</p>' +
+    '<div class="rng" role="group" aria-label="시험 범위">' + Object.keys(VOCA).map(k => '<label><input type="checkbox" value="' + esc(k) + '" checked>' + esc(k) + " <small>" + VOCA[k].length + "단어</small></label>").join("") + "</div>" +
+    '<div class="cnt"><label for="num">문항 수</label><select id="num"><option value="0">전체</option><option>100</option><option>50</option><option>30</option></select></div>' +
+    '<button class="' + (c ? "" : "primary ") + 'big" id="start">시험 시작</button></div>' +
+    (w ? '<div class="panel"><h2>오답 재시험</h2><p>지금까지 틀린 단어 중 아직 못 맞힌 ' + w + '개만 다시 봐요.</p><button class="big" id="retry">오답 ' + w + "개 시험 보기</button></div>" : "") +
+    '<p class="note">답은 쓰는 대로 저장돼서 창을 닫아도 이어서 풀 수 있어요. 기록은 이 기기·브라우저에만 남아요.</p></div>';
+  startLabel();
+}
+function picked() { return $$(".rng input:checked").map(i => i.value); }
+function startLabel() {
+  const b = $("#start"); if (!b) return;
+  const all = picked().reduce((a, c) => a + VOCA[c].length, 0), n = +$("#num").value;
+  b.disabled = !all;
+  b.textContent = all ? "시험 시작 (" + (n ? Math.min(n, all) : all) + "문항)" : "범위를 골라 주세요";
+}
+function begin(keys, label) {
+  const c = VC.load().cur;
+  if (c && c.items.some(i => i.pos.length) && !confirm("풀던 시험의 답이 지워져요. 새로 시작할까요?")) return;
+  cur = { id: Date.now(), label, items: shuffle(keys).map(k => ({ k, pos: [], m: {} })) };
+  edit(d => d.cur = cur);
+  go("#exam");
+}
+
+// ───────── 시험 ─────────
+function examView() {
+  if (!VC.failed || !cur) cur = VC.load().cur;
+  if (cur) cur.items = cur.items.filter(i => WORD[i.k]);
+  if (!cur || !cur.items.length) { history.replaceState(null, "", "#"); return homeView(); }
+  app.innerHTML = '<div id="bar"><div class="wrap"><span id="prog" role="status"></span><button id="gap">빈 문항 찾기</button><button class="primary" data-submit>제출</button></div></div>' +
+    '<div class="wrap"><p class="note" style="margin-bottom:12px">' + esc(cur.label) + " · 품사를 모두 고르고, 고른 품사마다 뜻을 하나씩 쓰세요. 뜻을 여러 개 쓸 땐 쉼표로 나눠요.</p>" +
+    cur.items.map((i, n) => '<div class="item" data-n="' + n + '"><div class="top"><span class="no">' + (n + 1) + '</span><span class="word" lang="en">' + esc(nameOf(i.k)) + "</span></div>" +
+      '<div class="chips" role="group" aria-label="' + esc(nameOf(i.k)) + ' 품사">' + POS.map(p => "<label>" + p + '<input type="checkbox" value="' + p + '"' + (i.pos.includes(p) ? " checked" : "") + "></label>").join("") + '</div><div class="ms">' + fields(i) + "</div></div>").join("") +
+    '<button class="primary big" data-submit>제출하기</button></div>';
+  progress();
+}
+const fields = i => i.pos.map(p => '<label class="mean"><b>' + p + '</b><input type="text" data-p="' + p + '" aria-label="' + esc(nameOf(i.k)) + " " + p + ' 뜻" placeholder="뜻" value="' + esc(i.m[p] || "") + '" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="next"></label>').join("");
+function progress() {
+  const p = $("#prog"); if (p) p.innerHTML = "작성 <b>" + cur.items.filter(written).length + "</b> / " + cur.items.length;
+}
+// 고친 문항 하나만 저장본에 넣음 → 같은 시험을 두 창에 열어도 서로의 답을 덮지 않음
+function keep(i) {
+  let lost = false;
+  edit(d => {
+    const j = d.cur && d.cur.id === cur.id ? d.cur.items.findIndex(x => x.k === i.k) : -1;
+    if (j < 0) lost = true; else d.cur.items[j] = i;
+  });
+  if (lost) sync(); else progress();
+}
+// 다른 창에서 바뀐 저장본을 이 화면에 반영
+function sync() {
+  if (!cur || location.hash !== "#exam") return;
+  const d = VC.load();
+  if (d.cur && d.cur.id === cur.id) { const y = scrollY; examView(); scrollTo(0, y); return; }
+  const done = d.exams.some(x => x.id === cur.id);
+  alert(done ? "다른 창에서 이미 제출한 시험이에요. 결과를 보여 줄게요." : "다른 창에서 이 시험을 지우거나 새 시험을 시작했어요. 이 창의 시험은 닫을게요.");
+  history.replaceState(null, "", done ? "#r=" + cur.id : "#");
+  cur = null;
+  route();
+}
+const itemOf = el => cur.items[+el.closest(".item").dataset.n];
+function focusItem(card) {
+  const t = $$(".mean input", card).find(i => !i.value.trim()) || $(".chips input", card);
+  t.focus({ preventScroll: true });
+  card.scrollIntoView({ block: "center" });
+}
+function submit() {
+  const d0 = VC.load();
+  if (!d0.cur || d0.cur.id !== cur.id) return sync();
+  cur.items = d0.cur.items.filter(i => WORD[i.k]);
+  const blank = cur.items.filter(i => !written(i)).length;
+  if (!confirm((blank ? "다 안 쓴 문항이 " + blank + "개 있어요. 안 쓴 문항은 오답이 돼요.\n" : "") + "제출할까요? 제출하면 답을 고칠 수 없어요.")) return;
+  const done = { id: cur.id, t: Date.now(), label: cur.label, items: cur.items.map(i => ({ ...i, f: VC.grade(WORD[i.k], i) })) };
+  edit(d => {
+    if (!d.exams.some(x => x.id === done.id)) d.exams.push(done);
+    if (d.cur && d.cur.id === done.id) d.cur = null;
+  });
+  cur = null;
+  history.replaceState(null, "", "#r=" + done.id);   // 뒤로 가기로 빈 시험 화면에 돌아가지 않게
+  route();
+}
+
+// ───────── 결과 ─────────
+function resultView(id) {
+  const x = VC.load().exams.find(x => x.id === id);
+  if (!x) { history.replaceState(null, "", "#log"); return logView(); }
+  if (ui.rid !== id) ui = { open: new Set(), all: false, rid: id };
+  const T = x.items.length, auto = x.items.filter(i => !i.f.length).length, over = x.items.filter(i => i.f.length && i.over).length, bad = T - auto - over;
+  const list = x.items.map((i, n) => [i, n]).filter(([i]) => ui.all || i.f.length);
+  const allOpen = x.items.every((i, n) => !i.f.length || ui.open.has(n));
+  app.innerHTML = head("시험 결과", esc(x.label) + " · " + when(x.t), "") + '<div class="wrap">' +
+    '<div class="panel score"><div class="n">' + (auto + over) + "<small> / " + T + "</small></div>" +
+    "<p style=\"margin:0\">" + (bad ? "오답 " + bad + "개" : "🎉 전부 맞았어요") + (over ? " · 선생님 인정 " + over + "개" : "") + "</p></div>" +
+    '<div class="btns stick"><b>' + (auto + over) + " / " + T + '</b><button data-f="0"' + (ui.all ? "" : ' class="on"') + '>틀린 것만</button><button data-f="1"' + (ui.all ? ' class="on"' : "") + ">전체 보기</button>" +
+    (auto < T ? '<button id="openAll">' + (allOpen ? "정답 모두 닫기" : "정답 모두 공개") + "</button>" : "") + "</div>" +
+    (list.length ? list.map(([i, n]) => {
+      const ok = !i.f.length, op = ui.open.has(n);
+      return '<div class="item ' + (ok ? "g" : i.over ? "o" : "b") + '" data-n="' + n + '"><div class="top"><span class="no">' + (n + 1) + '</span><span class="word" lang="en">' + esc(nameOf(i.k)) + '</span><span class="verdict">' + (ok ? "정답" : i.over ? "선생님 인정" : "오답") + "</span></div>" +
+        '<div class="mine">' + mine(i) + "</div>" +
+        (ok ? "" : '<div class="fails">' + i.f.map(f => "✗ " + esc(f)).join("　") + "</div>") +
+        (ok || op ? '<div class="ans">' + answer(i.k) + "</div>" : "") +
+        (ok ? "" : '<div class="acts"><button data-open>' + (op ? "정답 닫기" : "정답 공개") + "</button>" + (op ? "<button data-over" + (i.over ? ' class="on"' : "") + ">" + (i.over ? "✓ 인정됨 (취소)" : "정답 처리") + "</button>" : "") + "</div>") + "</div>";
+    }).join("") : '<div class="empty">틀린 단어가 없어요.</div>') +
+    '<button class="big" data-go="#wrong">누적 오답 보기</button></div>';
+}
+
+// ───────── 누적 오답 ─────────
+function wrongView() {
+  const lock = !!VC.load().cur, all = VC.stats(VC.load().exams), left = all.filter(r => !r.ok), show = (ui.wall ? all : left).sort((a, b) => b.n - a.n || b.t - a.t), w = todo().length;
+  app.innerHTML = head("누적 오답", all.length ? "아직 못 맞힌 단어 " + left.length + "개 · 다시 맞힌 단어 " + (all.length - left.length) + "개" : "", "#wrong") + '<div class="wrap">' +
+    (w ? '<button class="primary big" id="retry" style="margin-bottom:14px">오답 ' + w + "개 시험 보기</button>" : "") +
+    (all.length ? '<div class="btns"><button data-w="0"' + (ui.wall ? "" : ' class="on"') + '>못 맞힌 것만</button><button data-w="1"' + (ui.wall ? ' class="on"' : "") + '>맞힌 것도 보기</button><button id="detAll">정답 모두 펼치기</button></div>' : "") +
+    (show.length ? show.map(r => '<div class="item ' + (r.ok ? "g done" : "b") + '"><div class="top"><span class="word" lang="en">' + esc(nameOf(r.k)) + '</span><span class="no">' + esc(r.k.slice(0, r.k.indexOf("|"))) + '</span><span class="verdict times">' + r.n + "번 틀림" + (r.ok ? " · 최근엔 맞힘" : "") + "</span></div>" +
+      '<details><summary>정답과 내가 쓴 답</summary><div class="ans">' + answer(r.k) + "</div>" +
+      r.log.map(l => '<div class="log">' + when(l.t) + " — " + (lock ? "" : mine(l.i)) + " <b>(" + esc(l.i.f.join(", ")) + ")</b></div>").join("") + "</details></div>").join("")
+      : '<div class="empty">' + (all.length ? "못 맞힌 단어가 없어요 🎉" : "아직 틀린 단어가 없어요. 시험을 보면 틀린 단어가 여기 쌓여요.") + "</div>") + "</div>";
+}
+
+// ───────── 지난 기록 ─────────
+function logView() {
+  const xs = VC.load().exams.sort((a, b) => b.t - a.t);
+  app.innerHTML = head("지난 기록", "", "#log") + '<div class="wrap">' +
+    (xs.length ? xs.map(x => '<div class="item exrow"><button class="go" data-go="#r=' + x.id + '"><b>' + x.items.filter(VC.good).length + " / " + x.items.length + "</b> · " + esc(x.label) + "<span>" + when(x.t) + ' · 결과 보기 ›</span></button><button data-del="' + x.id + '">삭제</button></div>').join("") : '<div class="empty">아직 본 시험이 없어요.</div>') +
+    '<div class="panel" style="margin-top:20px"><h2>기록 백업</h2><p>기록은 이 기기·브라우저에만 있어요. 파일로 받아 두면 다른 기기에서 불러올 수 있어요. 불러오면 지금 기록에 더해져요.</p><div class="btns" style="margin:0"><button id="exp"' + (xs.length ? "" : " disabled") + '>파일로 받기</button><button id="imp">파일 불러오기</button></div></div></div>';
+}
+document.getElementById("file").addEventListener("change", async e => {
+  const f = e.target.files[0]; e.target.value = "";
+  if (!f) return;
+  let xs = [];
+  try { xs = JSON.parse(await f.text()).exams.filter(x => VC.valid(x)); } catch (err) {}
+  if (!xs.length) return alert("단어 시험 백업 파일이 아니에요.");
+  let n = 0;
+  edit(d => xs.forEach(x => {
+    const y = d.exams.find(y => y.id === x.id);
+    if (!y) { d.exams.push({ ...x, label: String(x.label || "단어 시험") }); n++; }
+    else x.items.forEach(i => { const j = i.over && y.items.find(j => j.k === i.k); if (j) j.over = true; });   // 이미 있는 시험이면 "정답 처리"만 합침
+  }));
+  route();
+  alert(VC.failed ? "저장 공간 문제로 불러온 기록을 저장하지 못했어요." : n ? "시험 기록 " + n + "개를 불러왔어요." : "이미 있는 기록이에요. 정답 처리한 것만 합쳤어요.");
+});
+
+// ───────── 이벤트 ─────────
+app.addEventListener("click", e => {
+  const b = e.target.closest("button"); if (!b) return;
+  const D = b.dataset, rid = ui.rid;
+  if (D.go !== undefined) return go(D.go);
+  if (D.submit !== undefined) return submit();
+  if (b.id === "start") { const c = picked(), n = +$("#num").value, ks = shuffle(c.flatMap(x => VOCA[x].map(w => x + "|" + w.w))); return begin(n ? ks.slice(0, n) : ks, c.join(", ")); }
+  if (b.id === "retry") return begin(todo().map(r => r.k), "오답 재시험");
+  if (b.id === "drop") { if (confirm("풀던 시험과 쓴 답을 지울까요? 되돌릴 수 없어요.")) { edit(d => d.cur = null); cur = null; route(); } return; }
+  if (b.id === "gap") { const L = cur.items.length, n = cur.items.map((_, j) => ((ui.gap ?? -1) + 1 + j) % L).find(j => !written(cur.items[j])) ?? -1; ui.gap = n; return n < 0 ? alert("빈 문항이 없어요.") : focusItem($$(".item")[n]); }
+  if (D.f) { ui.all = D.f === "1"; return resultView(rid); }
+  if (D.w) { ui.wall = D.w === "1"; return wrongView(); }
+  if (b.id === "detAll") { const ds = $$("details"), op = ds.some(d => !d.open); ds.forEach(d => d.open = op); b.textContent = op ? "정답 모두 접기" : "정답 모두 펼치기"; return; }
+  if (b.id === "openAll") {
+    const x = VC.load().exams.find(x => x.id === rid), bad = x.items.flatMap((i, n) => i.f.length ? [n] : []);
+    ui.open = bad.every(n => ui.open.has(n)) ? new Set() : new Set(bad);
+    return resultView(rid);
+  }
+  if (D.open !== undefined || D.over !== undefined) {
+    const n = +b.closest(".item").dataset.n;
+    if (D.open !== undefined) ui.open.has(n) ? ui.open.delete(n) : ui.open.add(n);
+    else edit(d => { const i = d.exams.find(x => x.id === rid).items[n]; i.over = !i.over; });
+    resultView(rid);
+    return $('.item[data-n="' + n + '"] [data-' + (D.open !== undefined ? "open" : "over") + "]").focus({ preventScroll: true });
+  }
+  if (D.del) { if (confirm("이 시험 기록을 지울까요? 이 시험에서 틀린 횟수도 누적 오답에서 빠져요.")) { edit(d => d.exams = d.exams.filter(x => x.id !== +D.del)); logView(); } return; }
+  if (b.id === "imp") return document.getElementById("file").click();
+  if (b.id === "exp") {
+    const a = document.createElement("a"), d = new Date();
+    a.href = URL.createObjectURL(new Blob([JSON.stringify({ v: 1, exams: VC.load().exams })], { type: "application/json" }));
+    a.download = "단어시험_기록_" + d.getFullYear() + String(d.getMonth() + 1).padStart(2, "0") + String(d.getDate()).padStart(2, "0") + ".json";
+    a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 10000);
+  }
+});
+app.addEventListener("change", e => {
+  if (e.target.matches(".rng input, #num")) return startLabel();
+  if (!e.target.matches(".chips input")) return;
+  const card = e.target.closest(".item"), i = itemOf(card), p = e.target.value;
+  i.pos = $$(".chips input:checked", card).map(x => x.value);
+  $(".ms", card).innerHTML = fields(i);    // 껐다 켜도 쓴 뜻은 i.m에 남아 있음
+  keep(i);
+  if (cur && e.target.checked && e.target.isConnected) $('.mean input[data-p="' + p + '"]', card).focus();
+});
+app.addEventListener("input", e => {
+  if (!e.target.matches(".mean input")) return;
+  const i = itemOf(e.target);
+  i.m[e.target.dataset.p] = e.target.value;
+  keep(i);
+});
+app.addEventListener("keydown", e => {
+  // 품사 칸에서는 Enter를 무시: Enter를 두 번 쳐도 다음 단어의 품사가 바뀌지 않게
+  if (e.key !== "Enter" || e.isComposing || e.keyCode === 229 || e.repeat) return;
+  if (!e.target.matches(".mean input")) return;
+  e.preventDefault();
+  const card = e.target.closest(".item"), rest = $$(".mean input", card), next = rest[rest.indexOf(e.target) + 1];
+  if (next) next.focus(); else if (card.nextElementSibling.matches(".item")) focusItem(card.nextElementSibling);
+});
+// 다른 창에서 바뀐 내용 반영. 뒤로 가기로 되살아난 옛 화면도 저장본에 맞춤
+addEventListener("storage", e => {
+  if (e.key && e.key !== VC.KEY) return;
+  if (location.hash === "#exam") return sync();
+  const y = scrollY; route(); scrollTo(0, y);
+});
+addEventListener("pageshow", e => { if (e.persisted) location.hash === "#exam" ? sync() : route(); });
+edit(() => {});   // 저장이 되는 브라우저인지 먼저 확인
+route();
+</script>
+</body>
+</html>

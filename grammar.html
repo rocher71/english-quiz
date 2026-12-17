@@ -166,18 +166,18 @@
   .overbtn { padding: 7px 12px; font-size: 13px; }
   .eyebrow a { color: inherit; }
   @media (max-width: 480px) { .sitenav { padding: 6px 8px; gap: 2px; } .sitenav a { padding: 4px 9px; font-size: 12.5px; } }
+  .sitenav a { display: inline-flex; align-items: center; min-height: 40px; white-space: nowrap; }
+  .sitenav { flex-wrap: wrap; }
 </style>
 </head>
 <body>
 
 <nav class="sitenav">
   <a href="index.html">🏠 홈</a>
-  <a href="words.html">📝 단어 시험</a>
-  <a href="passages.html">✍️ 본문 시험</a>
-  <a href="notes.html">📌 핵심 정리</a>
+  <a href="voca.html">🔤 단어 시험</a>
   <a href="grammar.html" class="on">🧩 문법 연습</a>
-  <a href="idioms.html">💬 Idiom</a>
-  <a href="wrong.html">❗ 오답 노트</a>
+  <a href="naesin.html">📚 지난 내신</a>
+  <a href="wrong.html">❗ 내신·문법 오답</a>
 </nav>
 
 <header>
@@ -278,7 +278,7 @@ const SECTIONS = [
 ];
 
 </script>
-<script src="wrongbook.js?v=2"></script>
+<script src="wrongbook.js?v=3"></script>
 <script src="practice.js?v=2"></script>
 </body>
 </html>

@@ -16,7 +16,7 @@
     background: var(--bg); color: var(--ink);
     font-family: "Noto Sans KR", "Apple SD Gothic Neo", sans-serif;
     min-height: 100vh; display: flex; flex-direction: column;
-    align-items: center; padding: 40px 16px;
+    align-items: center; padding: 40px 16px; word-break: keep-all;
   }
   .eyebrow { font-size: 12px; font-weight: 700; letter-spacing: 6px; color: var(--accent); }
   h1 { font-family: "Gowun Batang", serif; font-size: clamp(30px, 6vw, 44px); letter-spacing: 3px; margin: 12px 0 34px; }
@@ -28,66 +28,37 @@
   }
   nav a:hover { border-color: var(--accent); }
   nav a .t { font-family: "Gowun Batang", serif; font-weight: 700; font-size: 19px; }
-  nav a .d { color: var(--muted); font-size: 13px; margin-top: 4px; }
+  nav a .d { color: var(--muted); font-size: 14px; margin-top: 4px; }
   section { width: 100%; max-width: 460px; margin-bottom: 30px; }
   h2 {
     font-family: "Gowun Batang", serif; font-size: 17px; font-weight: 700;
     margin: 0 0 10px 4px; padding-bottom: 6px; border-bottom: 1px solid var(--line);
   }
   h2 span { font-family: "Noto Sans KR", sans-serif; font-size: 12px; font-weight: 500; color: var(--muted); margin-left: 6px; }
+  nav a .t small { font-family: "Noto Sans KR", sans-serif; font-size: 13px; color: var(--accent); }
+  nav a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 </style>
 </head>
 <body>
-  <div class="eyebrow">중2 영어 · 동아(이병민)</div>
+  <div class="eyebrow">중2 영어</div>
   <h1>영어 시험장</h1>
 
   <section>
+    <h2>단어 <span>어원편 고등</span></h2>
     <nav>
-      <a href="wrong.html" style="border-color:var(--accent)">
-        <div class="t">오답 노트 ❗ <small id="wn" style="font-family:'Noto Sans KR',sans-serif;font-size:13px;color:var(--accent)"></small></div>
-        <div class="d">모든 시험장에서 틀린 문제 모아 보기 · 틀린 횟수 · 오답만 다시 풀기</div>
+      <a href="voca.html" style="border-color:var(--accent)">
+        <div class="t">단어 시험 🔤</div>
+        <div class="d">품사 모두 + 품사별 뜻 쓰기 · 혼동어휘 1, 2</div>
+      </a>
+      <a href="voca.html#wrong">
+        <div class="t">누적 오답 ❗ <small id="vn"></small></div>
+        <div class="d">단어 시험에서 틀린 단어 · 틀린 횟수 · 오답만 다시 시험</div>
       </a>
     </nav>
   </section>
 
   <section>
-    <h2>2학기 기말 <span>7과 · 8과</span></h2>
-    <nav>
-      <a href="words.html?exam=final">
-        <div class="t">단어 시험장 📝</div>
-        <div class="d">학교 유인물 영영풀이 · 예문 빈칸 · 예문 영작 — 7과 31 + 8과 30 (통합 61문항)</div>
-      </a>
-      <a href="passages.html?exam=final">
-        <div class="t">본문 시험장 ✍️</div>
-        <div class="d">7과 · 8과 · 통합 — Reading · Dialogues · Extra Reading · 단어 예문 (영작 &amp; 빈칸)</div>
-      </a>
-      <a href="idioms.html">
-        <div class="t">Idiom 연습 💬</div>
-        <div class="d">p.132–133 · Worksheet idiom 13개 — 뜻이 드러나게 문장 바꿔 쓰기</div>
-      </a>
-    </nav>
-  </section>
-
-  <section>
-    <h2>2학기 중간 <span>5과 · 6과</span></h2>
-    <nav>
-      <a href="words.html">
-        <div class="t">단어 시험장 📝</div>
-        <div class="d">교과서 WORDS 60 · 영영풀이/예문 빈칸/예문 영작 5과 33 + 6과 32 (통합 65문항)</div>
-      </a>
-      <a href="passages.html">
-        <div class="t">본문 시험장 ✍️</div>
-        <div class="d">5과 · 6과 · 통합 — Reading · Dialogues · Extra Reading · 단어 예문 (영작 &amp; 빈칸)</div>
-      </a>
-      <a href="notes.html">
-        <div class="t">핵심 정리 📌</div>
-        <div class="d">6과 수 일치 표 + 교과서·유인물 속 실제 문장 모음</div>
-      </a>
-    </nav>
-  </section>
-
-  <section>
-    <h2>추가 연습 <span>내신 범위 밖</span></h2>
+    <h2>문법</h2>
     <nav>
       <a href="grammar.html">
         <div class="t">문법 연습 🧩</div>
@@ -95,11 +66,22 @@
       </a>
     </nav>
   </section>
-<script src="wrongbook.js?v=2"></script>
+
+  <section>
+    <h2>내신</h2>
+    <nav>
+      <a href="naesin.html">
+        <div class="t">지난 내신 📚</div>
+        <div class="d">2학기 중간 · 기말 시험 범위, 단어 · 본문 시험장, 오답 노트</div>
+      </a>
+    </nav>
+  </section>
+
+<script src="voca-core.js?v=2"></script>
 <script>
   addEventListener("pageshow", () => {
-    const n = Object.values(WB.load()).filter(r => !r.ok).length;
-    document.getElementById("wn").textContent = n ? "다시 풀 문제 " + n + "개" : "";
+    const n = VC.stats(VC.load().exams).filter(r => !r.ok).length;
+    document.getElementById("vn").textContent = n ? "못 맞힌 단어 " + n + "개" : "";
   });
 </script>
 </body>

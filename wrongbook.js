@@ -17,9 +17,6 @@ function nextField(e, sel) {
 }
 // 채점 안 한 답이 있으면 떠나기 전에 브라우저가 한 번 물어봄 (페이지가 window.dirty 를 정의)
 addEventListener("beforeunload", e => { if (window.dirty && window.dirty()) { e.preventDefault(); e.returnValue = ""; } });
-// 내비: 중간고사(5·6과) 시험장에 있을 때만 중간으로, 그 밖에는 지금 시험(기말)으로
-if (/exam=final/.test(location.search) || !/(words|passages)\.html$/.test(location.pathname))
-  document.querySelectorAll('.sitenav a[href="words.html"], .sitenav a[href="passages.html"]').forEach(a => a.href += "?exam=final");
 
 const WB = {
   KEY: "eq_wrong_v1",
