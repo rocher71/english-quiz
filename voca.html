@@ -106,7 +106,7 @@
 <footer></footer>
 
 <script src="voca-data.js?v=2"></script>
-<script src="voca-core.js?v=2"></script>
+<script src="voca-core.js?v=3"></script>
 <script>
 const POS = ["명", "동", "형", "부", "전", "접", "감"];
 const WORD = {};
@@ -236,7 +236,7 @@ function submit() {
 
 // ───────── 결과 ─────────
 function resultView(id) {
-  const x = VC.load().exams.find(x => x.id === id);
+  const x = VC.load().exams.find(x => x.id === id), lock = !!VC.load().cur;
   if (!x) { history.replaceState(null, "", "#log"); return logView(); }
   if (ui.rid !== id) ui = { open: new Set(), all: false, rid: id };
   const T = x.items.length, auto = x.items.filter(i => !i.f.length).length, over = x.items.filter(i => i.f.length && i.over).length, bad = T - auto - over;
@@ -246,14 +246,14 @@ function resultView(id) {
     '<div class="panel score"><div class="n">' + (auto + over) + "<small> / " + T + "</small></div>" +
     "<p style=\"margin:0\">" + (bad ? "오답 " + bad + "개" : "🎉 전부 맞았어요") + (over ? " · 선생님 인정 " + over + "개" : "") + "</p></div>" +
     '<div class="btns stick"><b>' + (auto + over) + " / " + T + '</b><button data-f="0"' + (ui.all ? "" : ' class="on"') + '>틀린 것만</button><button data-f="1"' + (ui.all ? ' class="on"' : "") + ">전체 보기</button>" +
-    (auto < T ? '<button id="openAll">' + (allOpen ? "정답 모두 닫기" : "정답 모두 공개") + "</button>" : "") + "</div>" +
+    (auto < T && !lock ? '<button id="openAll">' + (allOpen ? "정답 모두 닫기" : "정답 모두 공개") + "</button>" : "") + "</div>" +
     (list.length ? list.map(([i, n]) => {
       const ok = !i.f.length, op = ui.open.has(n);
       return '<div class="item ' + (ok ? "g" : i.over ? "o" : "b") + '" data-n="' + n + '"><div class="top"><span class="no">' + (n + 1) + '</span><span class="word" lang="en">' + esc(nameOf(i.k)) + '</span><span class="verdict">' + (ok ? "정답" : i.over ? "선생님 인정" : "오답") + "</span></div>" +
-        '<div class="mine">' + mine(i) + "</div>" +
-        (ok ? "" : '<div class="fails">' + i.f.map(f => "✗ " + esc(f)).join("　") + "</div>") +
-        (ok || op ? '<div class="ans">' + answer(i.k) + "</div>" : "") +
-        (ok ? "" : '<div class="acts"><button data-open>' + (op ? "정답 닫기" : "정답 공개") + "</button>" + (op ? "<button data-over" + (i.over ? ' class="on"' : "") + ">" + (i.over ? "✓ 인정됨 (취소)" : "정답 처리") + "</button>" : "") + "</div>") + "</div>";
+        '<div class="mine">' + (lock ? LOCK : mine(i)) + "</div>" +
+        (ok || lock ? "" : '<div class="fails">' + i.f.map(f => "✗ " + esc(f)).join("　") + "</div>") +
+        (!lock && (ok || op) ? '<div class="ans">' + answer(i.k) + "</div>" : "") +
+        (ok || lock ? "" : '<div class="acts"><button data-open>' + (op ? "정답 닫기" : "정답 공개") + "</button>" + (op ? "<button data-over" + (i.over ? ' class="on"' : "") + ">" + (i.over ? "✓ 인정됨 (취소)" : "정답 처리") + "</button>" : "") + "</div>") + "</div>";
     }).join("") : '<div class="empty">틀린 단어가 없어요.</div>') +
     '<button class="big" data-go="#wrong">누적 오답 보기</button></div>';
 }
@@ -266,7 +266,7 @@ function wrongView() {
     (all.length ? '<div class="btns"><button data-w="0"' + (ui.wall ? "" : ' class="on"') + '>못 맞힌 것만</button><button data-w="1"' + (ui.wall ? ' class="on"' : "") + '>맞힌 것도 보기</button><button id="detAll">정답 모두 펼치기</button></div>' : "") +
     (show.length ? show.map(r => '<div class="item ' + (r.ok ? "g done" : "b") + '"><div class="top"><span class="word" lang="en">' + esc(nameOf(r.k)) + '</span><span class="no">' + esc(r.k.slice(0, r.k.indexOf("|"))) + '</span><span class="verdict times">' + r.n + "번 틀림" + (r.ok ? " · 최근엔 맞힘" : "") + "</span></div>" +
       '<details><summary>정답과 내가 쓴 답</summary><div class="ans">' + answer(r.k) + "</div>" +
-      r.log.map(l => '<div class="log">' + when(l.t) + " — " + (lock ? "" : mine(l.i)) + " <b>(" + esc(l.i.f.join(", ")) + ")</b></div>").join("") + "</details></div>").join("")
+      r.log.map(l => '<div class="log">' + when(l.t) + " — " + (lock ? "" : mine(l.i) + " <b>(" + esc(l.i.f.join(", ")) + ")</b>") + "</div>").join("") + "</details></div>").join("")
       : '<div class="empty">' + (all.length ? "못 맞힌 단어가 없어요 🎉" : "아직 틀린 단어가 없어요. 시험을 보면 틀린 단어가 여기 쌓여요.") + "</div>") + "</div>";
 }
 

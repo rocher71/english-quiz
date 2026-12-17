@@ -22,7 +22,7 @@ const VC = {
     try { localStorage.setItem(this.KEY, JSON.stringify(d)); this.failed = false; } catch (e) { this.failed = true; }
     return d;
   },
-  okItems: a => Array.isArray(a) && a.length > 0 && a.every(i => i && typeof i.k === "string" && Array.isArray(i.pos) &&
+  okItems: a => Array.isArray(a) && a.length > 0 && a.every(i => i && typeof i.k === "string" && Array.isArray(i.pos) && i.pos.every(p => "명동형부전접감".includes(p) && p.length === 1) &&
     i.m && typeof i.m === "object" && Object.values(i.m).every(v => typeof v === "string")),
   valid(x) { return !!x && Number.isFinite(x.id) && Number.isFinite(x.t) && this.okItems(x.items) && x.items.every(i => Array.isArray(i.f)); },
   good: i => !i.f.length || !!i.over,
@@ -32,7 +32,7 @@ const VC = {
     const t = String(s || "").normalize("NFC").toLowerCase();
     return [t, t.replace(/\([^)]*\)/g, "")]
       // "~을 채택하다", "~을/를 ~"처럼 목록에 없는 ~조사를 붙여도 같은 답
-      .flatMap(x => [x, x.replace(/[~∼〜～]\s*(에게|에|을|를|이|가|의|와|과|으로|로)(\s*\/\s*(를|을|가|이))?(?=\s)/g, " ")])
+      .flatMap(x => [x, x.replace(/[~∼〜～]\s*(에게|에|을|를|이|가|의|와|과|으로|로)(\s*\/\s*(를|을|가|이))?/g, " ")])
       .flatMap(x => x.split(/[,;/·.、，\n]/)).map(x => x.replace(/[^가-힣a-z0-9]/g, "")).filter(Boolean);
   },
   // 품사는 전부 맞아야 하고(빠짐·더 씀 모두 오답), 뜻은 품사마다 하나 이상
